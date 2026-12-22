@@ -14,8 +14,9 @@ and **Spectre**, a spectrogram visualizer.
 [Fourier manual (PDF)][Fourier] · [Spectre manual (PDF)][Spectre] ·
 [Changelog](CHANGELOG.md)
 
-Read the [**technical report (PDF)**][Whitepaper] for the analysis algorithms,
-FFT scheduling, and reproducible experiments. The [source and build guide][report]
+Read the [**CoopFFT research page**][research] or the [full report (PDF)][Whitepaper]
+for the analysis algorithms, FFT scheduling, and reproducible experiments.
+The [source and build guide][report]
 includes the reproducible evidence and portable source export.
 [BibTeX citation](docs/whitepaper/CITATION.bib).
 
@@ -176,10 +177,10 @@ coding and documentation conventions. Coding agents should also follow
 
 ## Citation
 
-The [technical report][report], **Scheduling FFT-Based Spectral Analysis
+The [technical report][research], **Scheduling FFT-Based Spectral Analysis
 in the Audio Processing Loop**, explains the implementation, scheduling and
 latency model, prior work, and reproducible experiments. It names the approach
-**CoopFFT** (Cooperative Fast Fourier Transform). Its README includes build
+**CoopFFT** (Cooperative Fast Fourier Transform). The [report README][report] includes build
 instructions for the [LaTeX project](docs/whitepaper/fourier.tex) and its
 self-contained source export.
 
@@ -206,7 +207,7 @@ supplies the same report entry.
   month       = oct,
   type        = {Technical report},
   note        = {Release v2.3.0; Manuscript version 5; not yet deposited on arXiv},
-  url         = {https://github.com/Arhythmetic-Units/Fourier/releases/download/v2.3.0/Fourier-whitepaper.pdf},
+  url         = {https://arhythmetic-units.com/research/coopfft/},
 }
 ```
 
@@ -273,6 +274,7 @@ See [LICENSING.md](LICENSING.md) for details.
 [LicenseBadge]: https://img.shields.io/badge/source%20license-GPL--3.0--or--later-blue
 [Fourier]: https://github.com/Arhythmetic-Units/Fourier/releases/latest/download/Fourier.pdf
 [Spectre]: https://github.com/Arhythmetic-Units/Fourier/releases/latest/download/Spectre.pdf
+[research]: https://arhythmetic-units.com/research/coopfft/
 [Whitepaper]: https://github.com/Arhythmetic-Units/Fourier/releases/latest/download/Fourier-whitepaper.pdf
 [report]: docs/whitepaper/README.md
 [citation-cff]: CITATION.cff

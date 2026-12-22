@@ -16,6 +16,9 @@ endpoint. The name applies independently of VCV Rack. The retained benchmark
 identifiers, including `core-matched-{batch,distributed}-{float,double}`, keep
 their original names for reproducibility.
 
+Visit the [research page](https://arhythmetic-units.com/research/coopfft/)
+for the abstract, hosted PDF, and recommended citation.
+
 ## Read And Build
 
 [fourier.tex](fourier.tex) is the complete, canonical manuscript. Like the
