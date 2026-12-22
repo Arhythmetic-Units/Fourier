@@ -12,6 +12,10 @@ authors:
     given-names: Christian
     affiliation: Arhythmetic Units
     orcid: "https://orcid.org/0000-0002-5703-4696"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25516967"
+    description: Zenodo concept DOI for all software versions
 repository-code: "https://github.com/Arhythmetic-Units/Fourier"
 version: "2.3.1"
 date-released: "2026-12-22"
@@ -37,6 +41,6 @@ preferred-citation:
     name: Arhythmetic Units
   year: 2026
   month: 10
-  version: "2.3.1"
+  version: "5"
   url: "https://arhythmetic-units.com/research/coopfft/"
   notes: "Release v2.3.1; Manuscript version 5; not yet deposited on arXiv"

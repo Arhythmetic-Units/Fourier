@@ -22,7 +22,7 @@ for the abstract, hosted PDF, and recommended citation.
 ## Read And Build
 
 [fourier.tex](fourier.tex) is the complete, canonical manuscript. Like the
-[RackNES paper](https://github.com/Kautenja/RackNES/tree/master/whitepaper), it
+[RackNES paper](https://github.com/Arhythmetic-Units/RackNES/tree/master/whitepaper), it
 contains its prose, typography, figures, tables, and bibliography in one file.
 Open it directly in the Codex LaTeX editor for editing and PDF preview.
 
