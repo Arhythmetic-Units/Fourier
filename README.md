@@ -9,6 +9,10 @@ and **Spectre**, a spectrogram visualizer.
 [![DSP and Rack tests][TestsBadge]][TestsWorkflow]
 [![VCV Library: Rack 2][VCVBadge]][VCVLibrary]
 [![Source License: GPL-3.0-or-later][LicenseBadge]](LICENSING.md)
+[![DOI][zenodo-badge]][zenodo]
+
+[zenodo-badge]: https://zenodo.org/badge/DOI/10.5281/zenodo.25516967.svg
+[zenodo]: https://doi.org/10.5281/zenodo.25516967
 
 **[Get it on VCV Library][VCVLibrary]** ·
 [Fourier manual (PDF)][Fourier] · [Spectre manual (PDF)][Spectre] ·
@@ -210,6 +214,8 @@ supplies the same report entry.
   url         = {https://arhythmetic-units.com/research/coopfft/},
 }
 ```
+
+The [Zenodo software archive][zenodo] links all releases under one DOI.
 
 The [code on GitHub](https://github.com/Arhythmetic-Units/Fourier) is
 the report's supporting software artifact; no separate software citation is
