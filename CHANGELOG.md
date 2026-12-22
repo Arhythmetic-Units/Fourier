@@ -1,5 +1,11 @@
 # Change Log
 
+## 2.3.1 (2026-12-22)
+
+-   Add Zenodo metadata and link Christian Kauten’s ORCID in the software
+    citation. Update manual versions and link the existing technical report
+    from the archive metadata. Plugin behavior is unchanged.
+
 ## 2.3.0 (2026-10-18)
 
 ### Added

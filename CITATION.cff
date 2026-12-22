@@ -10,9 +10,11 @@ abstract: >-
 authors:
   - family-names: Kauten
     given-names: Christian
+    affiliation: Arhythmetic Units
+    orcid: "https://orcid.org/0000-0002-5703-4696"
 repository-code: "https://github.com/Arhythmetic-Units/Fourier"
-version: "2.3.0"
-date-released: "2026-10-18"
+version: "2.3.1"
+date-released: "2026-12-22"
 license: GPL-3.0-or-later
 keywords:
   - digital signal processing
@@ -30,10 +32,11 @@ preferred-citation:
     - family-names: Kauten
       given-names: Christian
       affiliation: Arhythmetic Units
+      orcid: "https://orcid.org/0000-0002-5703-4696"
   institution:
     name: Arhythmetic Units
   year: 2026
   month: 10
-  version: "2.3.0"
+  version: "2.3.1"
   url: "https://arhythmetic-units.com/research/coopfft/"
-  notes: "Release v2.3.0; Manuscript version 5; not yet deposited on arXiv"
+  notes: "Release v2.3.1; Manuscript version 5; not yet deposited on arXiv"

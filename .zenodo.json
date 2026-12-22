@@ -1,0 +1,31 @@
+{
+  "title": "Fourier Plugin: Spectrum Analysis and Spectrogram Visualization for VCV Rack",
+  "upload_type": "software",
+  "description": "Fourier is an Arhythmetic Units plugin for VCV Rack containing the Fourier spectrum analyzer and Spectre spectrogram visualizer. It provides incremental Fourier transforms, window functions, time and frequency smoothing, and reusable C++ digital signal processing components. The GPL applies to source code. See LICENSING.md for separate terms for visual assets and third-party materials.",
+  "creators": [
+    {
+      "name": "Kauten, Christian",
+      "affiliation": "Arhythmetic Units",
+      "orcid": "0000-0002-5703-4696"
+    }
+  ],
+  "license": "gpl-3.0-or-later",
+  "keywords": [
+    "digital signal processing",
+    "spectrum analysis",
+    "spectrogram",
+    "fast Fourier transform",
+    "short-time Fourier transform",
+    "modular synthesis",
+    "VCV Rack",
+    "C++"
+  ],
+  "language": "eng",
+  "related_identifiers": [
+    {
+      "identifier": "https://arhythmetic-units.com/research/coopfft/",
+      "relation": "isDocumentedBy",
+      "resource_type": "publication-report"
+    }
+  ]
+}
