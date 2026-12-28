@@ -15,6 +15,7 @@
 //
 
 #include <array>
+#include <atomic>
 #include <complex>
 #include <cstdint>
 #include <memory>
@@ -25,6 +26,7 @@
 #include "./plugin.hpp"
 #include "rack_extensions/panel.hpp"
 #include "rack_extensions/spectrogram_intensity.hpp"
+#include "rack_extensions/analysis_controls.hpp"
 #include "rack_extensions/display_mailbox.hpp"
 #include "dsp/color_map.hpp"
 #include "dsp/constants.hpp"
@@ -80,6 +82,7 @@ struct Spectrogram : Module {
     struct DisplayColumn {
         std::array<float, N_FFT / 2 + 1> values{};
         uint64_t revision = 0;
+        float sample_rate = 0.f;
 #ifdef FOURIER_BENCHMARK_OBSERVABILITY
         int64_t endpoint = -1, published_at = -1;
 #endif
@@ -87,7 +90,7 @@ struct Spectrogram : Module {
 
  private:
     /// The sample rate of the module.
-    float sample_rate = 0.f;
+    std::atomic<float> sample_rate{0.f};
 
     /// Double feedback state avoids accumulated DC bias from float rounding
     /// in short periodic inputs. Analysis and display storage remain float.
@@ -97,7 +100,7 @@ struct Spectrogram : Module {
     Fourier::SpectrumAnalysis<float> analysis{N_FFT, N_FFT / 2};
 
     /// Preallocated mailboxes retain the newest value of every history column.
-    /// Only process/reset publishes; only the module's display consumes.
+    /// Only processing and lifecycle callbacks publish; only the module's display consumes.
     std::unique_ptr<Fourier::DisplayMailbox<DisplayColumn>[]> display_columns{
         new Fourier::DisplayMailbox<DisplayColumn>[N_STFT]};
     /// Monotonic engine sequence for scan-line placement; never serialized.
@@ -107,9 +110,10 @@ struct Spectrogram : Module {
 #endif
 
     /// @brief Publish one column without exposing mutable engine storage.
-    void publish_column(size_t index) {
+    void publish_column(size_t index, float rate) {
         auto& column = display_columns[index].writable();
         column.revision = ++display_revision;
+        column.sample_rate = rate;
 #ifdef FOURIER_BENCHMARK_OBSERVABILITY
         column.endpoint = benchmark_endpoint;
         column.published_at = benchmark_now;
@@ -127,7 +131,7 @@ struct Spectrogram : Module {
     Fourier::ThresholdTrigger<float> run_trigger;
 
     /// Whether the analyzer is running or not.
-    bool is_running = true;
+    std::atomic<bool> is_running{true};  // Rack can serialize during processing.
 
  public:
     /// Whether to apply AC coupling to input signal.
@@ -255,7 +259,6 @@ struct Spectrogram : Module {
         Module::onReset();
         // Reset instance state of the module and menu preferences.
         is_running = true;
-        hop_index = 0;
         is_ac_coupled = true;
         color_map = Fourier::ColorMap::Function::Magma;
         intensity_scale = Intensity::Scale::Decibels;
@@ -265,33 +268,32 @@ struct Spectrogram : Module {
         params[PARAM_COLOR_CEILING].setValue(0.f);
         params[PARAM_LINEAR_FLOOR].setValue(0.f);
         params[PARAM_LINEAR_CEILING].setValue(1.f);
-        // Reset is a host lifecycle operation; publish cleared history columns.
-        analysis.reset();
-        for (size_t i = 0; i < N_STFT; ++i) {
-            display_columns[i].writable().values.fill(0.f);
-            publish_column(i);
-        }
-        // Act as if the sample rate has changed to reset remaining state.
-        onSampleRateChange();
+        reset_analysis(true);
     }
 
     /// @brief Respond to a change in sample rate from the engine.
     inline void onSampleRateChange() final {
+        reset_analysis(false);
+    }
+
+    /// @brief Clear incompatible bins before exposing a new rate to the UI.
+    void reset_analysis(bool initialize) {
         Module::onSampleRateChange();
-        sample_rate = APP->engine->getSampleRate();
+        const float rate = APP->engine->getSampleRate();
+        if (initialize || rate != get_sample_rate()) {
+            hop_index = 0;
+            for (size_t i = 0; i < N_STFT; ++i) {
+                display_columns[i].writable().values.fill(0.f);
+                publish_column(i, rate);
+            }
+        }
+        sample_rate = rate;
         analysis.reset();
         // Update lights every 512 engine samples and reset the divider.
         light_divider.setDivision(512);
         light_divider.reset();
-        // Update the low frequency bound and preserve settings.
-        const auto low_frequency = get_low_frequency();
-        getParamQuantity(PARAM_LOW_FREQUENCY)->maxValue = sample_rate / 2.f;
-        set_low_frequency(low_frequency);
-        // Update the high frequency bound and preserve settings.
-        const auto high_frequency = get_high_frequency();
-        auto param_high_frequency = getParamQuantity(PARAM_HIGH_FREQUENCY);
-        param_high_frequency->maxValue = param_high_frequency->defaultValue = sample_rate / 2.f;
-        set_high_frequency(high_frequency);
+        Fourier::update_frequency_bounds(getParamQuantity(PARAM_LOW_FREQUENCY),
+            getParamQuantity(PARAM_HIGH_FREQUENCY), sample_rate);
         // Set the transition width of DC-blocking filters for AC-coupled mode.
         dc_blocker.setTransitionWidth(10.0, sample_rate);
         dc_blocker.reset();
@@ -366,9 +368,9 @@ struct Spectrogram : Module {
 
     /// @brief Return the current sample rate of the module.
     /// @returns The sample rate of the module.
-    inline const float& get_sample_rate() const { return sample_rate; }
+    inline float get_sample_rate() const { return sample_rate; }
 
-    /// @brief Return the current hop index of the STFT.
+    /// @brief Engine-side inspection only, while processing is stopped.
     /// @returns The current hop index in [0, N_STFT - 1].
     inline const uint32_t& get_hop_index() const { return hop_index; }
 
@@ -512,19 +514,8 @@ struct Spectrogram : Module {
 
     /// @brief Process input signal.
     inline float process_input_signal() {
-        // Sum input voices and normalize by 5 V, without clipping.
-        auto signal = Fourier::Eurorack::fromAC(inputs[INPUT_SIGNAL].getVoltageSum());
-        // Determine the gain to apply to this channel's input signal.
-        const auto gain = params[PARAM_INPUT_GAIN].getValue();
-        // Pass signal through the DC blocking filter. Do this regardless
-        // of whether we are in AC-coupling mode to ensure when switching
-        // between modes there is no graphical delay from the filter
-        // accumulating signal data.
-        dc_blocker.process(signal);
-        // If AC coupling is enabled, replace signal with DC blocker output.
-        if (is_ac_coupled) signal = static_cast<float>(dc_blocker.getValue());
-        // Return the gain-adjusted sample for the analyzer to buffer.
-        return gain * signal;
+        const float signal = Fourier::input_sample(inputs[INPUT_SIGNAL], dc_blocker, is_ac_coupled);
+        return params[PARAM_INPUT_GAIN].getValue() * signal;
     }
 
     /// @brief Write scheduled bins directly into the next history column.
@@ -533,20 +524,12 @@ struct Spectrogram : Module {
 #ifdef FOURIER_BENCHMARK_OBSERVABILITY
             benchmark_endpoint = benchmark_now;
 #endif
-            Fourier::SpectrumSettings settings;
-            settings.length = N_FFT;
-            settings.hop = get_hop_length();
-            settings.window = get_window_function();
-            settings.sample_rate = sample_rate;
-            const auto smoothing = get_frequency_smoothing();
-            settings.octave = smoothing == FrequencySmoothing::None ? 0.f : to_float(smoothing);
-            settings.alpha = get_time_smoothing_alpha();
-            analysis.configure(settings);
+            analysis.configure(Fourier::frame_settings(*this, N_FFT));
         }
         if (analysis.process(input, [this](size_t bin, float value) {
             display_columns[hop_index].writable().values[bin] = value;
         })) {
-            publish_column(hop_index);
+            publish_column(hop_index, get_sample_rate());
             hop_index = (hop_index + 1) % N_STFT;
         }
     }
@@ -559,7 +542,7 @@ struct Spectrogram : Module {
 #endif
         // Handle presses to the run button.
         if (run_trigger.process(params[PARAM_RUN].getValue()))
-            is_running = !is_running;
+            is_running.store(!is_running.load(std::memory_order_relaxed), std::memory_order_relaxed);
         // Process the input signal and advance STFT analysis while running.
         if (is_running) {
             process_coefficients(process_input_signal());
@@ -619,6 +602,7 @@ struct SpectralImageDisplay : TransparentWidget {
     Fourier::STFTCoefficients display_coefficients;
     uint64_t display_revision = 0;
     size_t display_hop = 0;
+    float display_rate = 0.f;
     bool image_dirty = true;
     std::array<bool, Spectrogram::N_STFT> dirty_columns{};
     std::array<float, Spectrogram::N_FFT / 2> row_gain{};
@@ -628,8 +612,19 @@ struct SpectralImageDisplay : TransparentWidget {
 
     /// @brief Consume the latest snapshot of each retained history column.
     void sync_history(bool include_current = false) {
+        // A rate callback may overlap this scan. Reimport retained slots on
+        // transition, including any new-rate columns seen during the last draw.
+        const float rate = module->get_sample_rate();
+        include_current = include_current || rate != display_rate;
+        display_rate = rate;
         for (size_t i = 0; i < display_coefficients.size(); ++i) {
             if (const auto column = module->consume_display_column(i, include_current)) {
+                if (column->sample_rate != display_rate) {
+                    // A second change can begin before the first scan finishes.
+                    std::fill(display_coefficients[i].begin(), display_coefficients[i].end(), 0.f);
+                    image_dirty = dirty_columns[i] = true;
+                    continue;
+                }
                 std::copy(column->values.begin(), column->values.end(), display_coefficients[i].begin());
                 if (column->revision > display_revision) {
                     display_revision = column->revision;
@@ -674,13 +669,13 @@ struct SpectralImageDisplay : TransparentWidget {
     /// @brief Return the minimum frequency to render on the x axis.
     inline float get_low_frequency() {
         if (module == nullptr) return 0;
-        return module->get_low_frequency();
+        return std::fmin(module->params[Spectrogram::PARAM_LOW_FREQUENCY].getValue(), display_rate / 2.f);
     }
 
     /// @brief Return the maximum frequency to render on the x axis.
     inline float get_high_frequency() {
         if (module == nullptr) return APP->engine->getSampleRate() / 2;
-        return module->get_high_frequency();
+        return std::fmin(module->params[Spectrogram::PARAM_HIGH_FREQUENCY].getValue(), display_rate / 2.f);
     }
 
  public:
@@ -757,7 +752,7 @@ struct SpectralImageDisplay : TransparentWidget {
     void draw_y_ticks_logarithmic(const DrawArgs& args) {
         // Use the spectrogram image height (number of vertical pixels)
         const int height = Spectrogram::N_FFT / 2;
-        const float nyquist_rate = module->get_sample_rate() / 2.f;
+        const float nyquist_rate = display_rate / 2.f;
         // Compute the mapping parameters using the same transformation as draw_spectrogram.
         // These define the portion of the texture that is used for the desired frequency range.
         float texture_y_low  = height * (1 - sqrt(get_low_frequency() / nyquist_rate));
@@ -787,16 +782,21 @@ struct SpectralImageDisplay : TransparentWidget {
     /// @brief Draw the spectrogram.
     /// @param args the arguments for the current draw call
     void draw_spectrogram(const DrawArgs& args) {
+        sync_history();
+        draw_history(args);
+    }
+
+    /// @brief Draw the history already acquired for this set of axes.
+    void draw_history(const DrawArgs& args) {
         // The reference frequency for the slope compensation.
         static constexpr float reference_frequency = 1000.f;
         const auto slope = module->get_slope();
         // Determine the Nyquist rate from the sample rate.
-        const float nyquist_rate = module->get_sample_rate() / 2.f;
+        const float nyquist_rate = display_rate / 2.f;
         // Determine the dimensions of the spectral image.
         const int width = display_coefficients.size();
         const int height = Spectrogram::N_FFT / 2;
 
-        sync_history();
         const bool decibels = module->intensity_scale == Spectrogram::Intensity::Scale::Decibels;
         const std::array<float, 7> settings{{slope, nyquist_rate,
             static_cast<float>(module->get_frequency_scale()),
@@ -824,7 +824,7 @@ struct SpectralImageDisplay : TransparentWidget {
                     float position;
                     if (decibels) {
                         const float db = Spectrogram::Intensity::color_db(display_coefficients[x],
-                            row_position[y], module->get_sample_rate(), Spectrogram::N_FFT, slope);
+                            row_position[y], display_rate, Spectrogram::N_FFT, slope);
                         position = Spectrogram::Intensity::position(db, settings[5], settings[6]);
                     } else {
                         auto coeff = row_gain[y] * Fourier::interpolate_coefficients(
@@ -934,7 +934,7 @@ struct SpectralImageDisplay : TransparentWidget {
         if (module->get_frequency_scale() == FrequencyScale::Logarithmic) {
             // 'texHeight' is the height of the spectrogram texture.
             const int texHeight = Spectrogram::N_FFT / 2;
-            const float nyquist = module->get_sample_rate() / 2.f;
+            const float nyquist = display_rate / 2.f;
             // Map the low/high frequency to texture coordinates using the square-root mapping.
             // (Flipping vertically: low frequency is at the bottom, high frequency at the top.)
             float texY_low  = texHeight * sqrt(get_low_frequency() / nyquist);
@@ -970,7 +970,7 @@ struct SpectralImageDisplay : TransparentWidget {
         // Render the coefficient magnitude.
         // Map normalized coordinates to coefficient indices.
         int coeff_x = mouse_position.x * (display_coefficients.size() - 1);
-        int coeff_y = Spectrogram::N_FFT * hover_freq / module->get_sample_rate();
+        int coeff_y = Spectrogram::N_FFT * hover_freq / display_rate;
         // Format and render the decibel value.
         std::ostringstream oss;
         if (module->intensity_scale == Spectrogram::Intensity::Scale::Decibels) {
@@ -979,7 +979,7 @@ struct SpectralImageDisplay : TransparentWidget {
             const int height = Spectrogram::N_FFT / 2;
             coeff_x = std::min(int(mouse_position.x * display_coefficients.size()),
                 int(display_coefficients.size()) - 1);
-            const float bin = Spectrogram::N_FFT * hover_freq / module->get_sample_rate();
+            const float bin = Spectrogram::N_FFT * hover_freq / display_rate;
             const bool logarithmic = module->get_frequency_scale() == FrequencyScale::Logarithmic;
             const float row = std::min(float(height - 1), std::floor(logarithmic ?
                 std::sqrt(bin / height) * height : bin));
@@ -987,7 +987,7 @@ struct SpectralImageDisplay : TransparentWidget {
             const float raw = Spectrogram::Intensity::decibels(
                 display_coefficients[coeff_x][coeff_y].real(), height);
             const float weighted = Spectrogram::Intensity::color_db(display_coefficients[coeff_x],
-                color_bin, module->get_sample_rate(), Spectrogram::N_FFT, module->get_slope());
+                color_bin, display_rate, Spectrogram::N_FFT, module->get_slope());
             oss << "Raw " << Spectrogram::Intensity::format(raw) << " dB  Color "
                 << Spectrogram::Intensity::format(weighted) << " dB";
         } else {
@@ -1001,8 +1001,9 @@ struct SpectralImageDisplay : TransparentWidget {
 
     /// @brief Invalidate static artwork when its rendering inputs change.
     void prepare_axes_cache() {
+        if (module) sync_history();
         axes_cache->prepare(box.size, {{get_low_frequency(), get_high_frequency(),
-            module ? module->get_sample_rate() : APP->engine->getSampleRate(),
+            module ? display_rate : APP->engine->getSampleRate(),
             static_cast<float>(module ? module->get_frequency_scale() : FrequencyScale::Logarithmic), 0.f}});
     }
 
@@ -1041,7 +1042,7 @@ struct SpectralImageDisplay : TransparentWidget {
             const auto font = APP->window->loadFont(asset::plugin(plugin_instance, "res/Font/Arial/Bold.ttf"));
             if (font) axes_cache->draw_labels(args, font->handle, axis_font_size, axis_font_color);
             if (module != nullptr) {
-                draw_spectrogram(args);
+                draw_history(args);
                 // Interactive mouse hovering functionality.
                 if (mouse_state.is_hovering) {
                     draw_cross_hair(args);

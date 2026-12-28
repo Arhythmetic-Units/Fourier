@@ -313,6 +313,43 @@ TEST_CASE("Both axis caches invalidate their rendering inputs but ignore signal 
     CHECK(cache->dirty);
 }
 
+TEST_CASE("Fourier updates axes only with a complete matching spectrum") {
+    RackContext context;
+    SpectrumAnalyzer module;
+    SpectrumAnalyzerDisplay display(&module);
+    display.setSize(Vec(660, 350));
+    auto* cache = dynamic_cast<Fourier::CachedDisplay*>(display.children.front());
+    REQUIRE(cache);
+    rack::engine::Module::ProcessArgs args = {};
+    args.sampleRate = module.get_sample_rate();
+    args.sampleTime = 1.f / args.sampleRate;
+    module.params[SpectrumAnalyzer::PARAM_HOP_LENGTH].setValue(0.3f);
+    const size_t hop = module.get_hop_length();
+    for (size_t i = 0; i < hop + 1; ++i) module.process(args);
+    const auto* first = display.prepare_axes_cache();
+    REQUIRE(first->count > 0);
+    const auto original = first->coordinates;
+    cache->setDirty(false);
+    module.set_low_frequency(200.f);
+    module.set_high_frequency(6000.f);
+    module.set_frequency_scale(FrequencyScale::Linear);
+    module.set_magnitude_scale(MagnitudeScale::Linear);
+    for (size_t i = 1; i < hop; ++i) module.process(args);
+    const auto* pending = display.prepare_axes_cache();
+    CHECK_FALSE(cache->dirty);
+    CHECK(pending->coordinates.low_frequency == original.low_frequency);
+    CHECK(pending->coordinates.high_frequency == original.high_frequency);
+    CHECK(pending->coordinates.frequency_scale == original.frequency_scale);
+    CHECK(pending->coordinates.magnitude_scale == original.magnitude_scale);
+    for (size_t i = 0; i < hop; ++i) module.process(args);
+    const auto* updated = display.prepare_axes_cache();
+    CHECK(cache->dirty);
+    CHECK(updated->coordinates.low_frequency == 200.f);
+    CHECK(updated->coordinates.high_frequency == 6000.f);
+    CHECK(updated->coordinates.frequency_scale == FrequencyScale::Linear);
+    CHECK(updated->coordinates.magnitude_scale == MagnitudeScale::Linear);
+}
+
 TEST_CASE("Recreating a frozen Spectre widget retains the last published history") {
     RackContext context;
     Spectrogram module;
@@ -332,6 +369,35 @@ TEST_CASE("Recreating a frozen Spectre widget retains the last published history
     renderer.draw(recreated);
     CHECK(bool(renderer.last_pixels == original));
     CHECK(bool(renderer.last_pixels == reference_pixels(module)));
+}
+
+TEST_CASE("Spectre clears a paused image only when the sample rate changes") {
+    RackContext context;
+    context.context.engine->setSampleRate(48000.f);
+    Spectrogram module;
+    module.intensity_scale = Spectrogram::Intensity::Scale::Linear;
+    TestRenderer renderer;
+    SpectralImageDisplay display(&module);
+    display.setSize(Vec(465, 350));
+    renderer.draw(display);
+    const auto empty = renderer.last_pixels;
+    advance_signal(module, 8192);
+    renderer.draw(display);
+    const auto captured = renderer.last_pixels;
+    REQUIRE(bool(captured != empty));
+    json_t* state = module.dataToJson();
+    json_object_set_new(state, "is_running", json_false());
+    module.dataFromJson(state);
+    json_decref(state);
+    module.onSampleRateChange();
+    renderer.draw(display);
+    CHECK(bool(renderer.last_pixels == captured));
+    context.context.engine->setSampleRate(96000.f);
+    module.onSampleRateChange();
+    advance_signal(module, 8192);
+    renderer.draw(display);
+    CHECK(module.get_hop_index() == 0);
+    CHECK(bool(renderer.last_pixels == empty));
 }
 
 TEST_CASE("Spectre publishes on exact hops and resumes an unfinished frozen frame") {
@@ -469,11 +535,18 @@ TEST_CASE("Spectre sample-rate changes discard pending nonzero input and averagi
     args.sampleRate = rate;
     args.sampleTime = 1.f / rate;
     REQUIRE(reused.get_sample_rate() == rate);
-    // Existing display history survives; only pending analysis is cancelled.
-    REQUIRE(reused.get_hop_index() == 3);
-    REQUIRE(reused.consume_display_column(2) == nullptr);
+    // A rate change replaces every column without writing into a held slot.
+    REQUIRE(reused.get_hop_index() == 0);
     REQUIRE(held->values == saved.values);
     REQUIRE(held->revision == saved.revision);
+    for (size_t i = 0; i < Spectrogram::N_STFT; ++i) {
+        const auto* cleared = reused.consume_display_column(i);
+        REQUIRE(cleared != nullptr);
+        REQUIRE(cleared->revision > saved.revision);
+        REQUIRE(cleared->sample_rate == rate);
+        REQUIRE(std::all_of(cleared->values.begin(), cleared->values.end(),
+            [](float value) { return value == 0.f; }));
+    }
     for (size_t frame = 0; frame < 3; ++frame) {
         for (size_t i = 0; i < hop; ++i) {
             for (auto* module : {&reused, &fresh}) {
@@ -481,8 +554,8 @@ TEST_CASE("Spectre sample-rate changes discard pending nonzero input and averagi
                     frame == 0 ? 0.f : std::sin(0.09f * i));
                 module->process(args);
             }
-            REQUIRE(reused.get_hop_index() == 3 + frame + (i + 1 == hop));
-            const auto* column = reused.consume_display_column(3 + frame);
+            REQUIRE(reused.get_hop_index() == frame + (i + 1 == hop));
+            const auto* column = reused.consume_display_column(frame);
             REQUIRE((column != nullptr) == (i + 1 == hop));
             if (column) {
                 const auto* expected = fresh.consume_display_column(frame);

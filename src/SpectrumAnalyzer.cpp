@@ -16,6 +16,7 @@
 
 #include <algorithm>  // std::max
 #include <array>
+#include <atomic>
 #include <vector>
 #include <string>     // std::string
 #include <limits>     // std::numeric_limits
@@ -26,6 +27,7 @@
 #include "dsp/dc_blocker.hpp"
 #include "dsp/eurorack.hpp"
 #include "dsp/spectrum_analysis.hpp"
+#include "rack_extensions/analysis_controls.hpp"
 #include "rack_extensions/display_mailbox.hpp"
 #include "rack_extensions/spectrum_coordinates.hpp"
 #include "dsp/math.hpp"
@@ -81,6 +83,7 @@ struct SpectrumAnalyzer : Module {
     /// Complete curve snapshot. All storage is sized once; count selects live bins.
     struct DisplaySpectrum {
         std::array<std::vector<Vec>, NUM_CHANNELS> points;
+        Fourier::SpectrumCoordinates coordinates;
         size_t count = 0;
 #ifdef FOURIER_BENCHMARK_OBSERVABILITY
         // Benchmark-only metadata travels with the same owned snapshot.
@@ -95,7 +98,7 @@ struct SpectrumAnalyzer : Module {
 
  private:
     /// The sample rate of the module.
-    float sample_rate = 0.f;
+    std::atomic<float> sample_rate{0.f};
 
     /// Double feedback state avoids accumulated DC bias from float rounding
     /// in short periodic inputs. Analysis and display storage remain float.
@@ -118,7 +121,7 @@ struct SpectrumAnalyzer : Module {
     Fourier::ThresholdTrigger<float> run_trigger;
 
     /// A flag determining whether the analyzer is running or not.
-    bool is_running = true;
+    std::atomic<bool> is_running{true};  // Rack can serialize during processing.
 #ifdef FOURIER_BENCHMARK_OBSERVABILITY
     uint64_t benchmark_sequence = 0;
     int64_t benchmark_now = 0, benchmark_endpoint = -1, benchmark_last_capture = -1;
@@ -258,15 +261,8 @@ struct SpectrumAnalyzer : Module {
         // Update lights every 512 engine samples and reset the divider.
         light_divider.setDivision(512);
         light_divider.reset();
-        // Update the low frequency bound and preserve settings.
-        const auto low_frequency = get_low_frequency();
-        getParamQuantity(PARAM_LOW_FREQUENCY)->maxValue = sample_rate / 2.f;
-        set_low_frequency(low_frequency);
-        // Update the high frequency bound and preserve settings.
-        const auto high_frequency = get_high_frequency();
-        auto param_high_frequency = getParamQuantity(PARAM_HIGH_FREQUENCY);
-        param_high_frequency->maxValue = param_high_frequency->defaultValue = sample_rate / 2.f;
-        set_high_frequency(high_frequency);
+        Fourier::update_frequency_bounds(getParamQuantity(PARAM_LOW_FREQUENCY),
+            getParamQuantity(PARAM_HIGH_FREQUENCY), sample_rate);
         // Set the transition width of DC-blocking filters for AC-coupled mode.
         for (auto& filter : dc_blockers) {
             filter.setTransitionWidth(10.0, sample_rate);
@@ -485,7 +481,7 @@ struct SpectrumAnalyzer : Module {
     /// flag when it fires.
     inline void process_run_button() {
         if (run_trigger.process(params[PARAM_RUN].getValue()))
-            is_running = !is_running;
+            is_running.store(!is_running.load(std::memory_order_relaxed), std::memory_order_relaxed);
     }
 
     /// @brief Process input signals.
@@ -498,11 +494,8 @@ struct SpectrumAnalyzer : Module {
         float signals[NUM_CHANNELS] = {0.f, 0.f, 0.f, 0.f};
         float gains[NUM_CHANNELS] = {1.f, 1.f, 1.f, 1.f};
         for (size_t i = 0; i < NUM_CHANNELS; i++) {
-            signals[i] = Fourier::Eurorack::fromAC(inputs[INPUT_SIGNAL + i].getVoltageSum());
+            signals[i] = Fourier::input_sample(inputs[INPUT_SIGNAL + i], dc_blockers[i], is_ac_coupled);
             gains[i] = params[PARAM_INPUT_GAIN + i].getValue();
-            // Keep filter history warm in bypass, as in AC-coupled mode.
-            const double filtered = dc_blockers[i].process(signals[i]);
-            if (is_ac_coupled) signals[i] = static_cast<float>(filtered);
         }
         simd::float_4 signals_simd(signals[0], signals[1], signals[2], signals[3]);
         simd::float_4 gains_simd(gains[0], gains[1], gains[2], gains[3]);
@@ -519,15 +512,7 @@ struct SpectrumAnalyzer : Module {
 #ifdef FOURIER_BENCHMARK_OBSERVABILITY
             benchmark_endpoint = benchmark_last_capture;
 #endif
-            Fourier::SpectrumSettings settings;
-            settings.length = get_window_length();
-            settings.hop = get_hop_length();
-            settings.window = get_window_function();
-            settings.sample_rate = sample_rate;
-            const auto smoothing = get_frequency_smoothing();
-            settings.octave = smoothing == FrequencySmoothing::None ? 0.f : to_float(smoothing);
-            settings.alpha = get_time_smoothing_alpha();
-            analysis.configure(settings);
+            analysis.configure(Fourier::frame_settings(*this, get_window_length()));
             coordinates.bins = analysis.size() / 2 + 1;
             coordinates.sample_rate = sample_rate;
             coordinates.low_frequency = get_low_frequency();
@@ -543,6 +528,7 @@ struct SpectrumAnalyzer : Module {
                 display_spectrum.writable().points[lane][bin] = points[lane];
         }, is_running);
         if (complete) {
+            display_spectrum.writable().coordinates = coordinates;
             display_spectrum.writable().count = coordinates.bins;
 #ifdef FOURIER_BENCHMARK_OBSERVABILITY
             display_spectrum.writable().sequence = ++benchmark_sequence;
@@ -629,17 +615,10 @@ struct SpectrumAnalyzerDisplay : TransparentWidget {
         return position;
     }
 
-    /// @brief Return the minimum frequency to render on the x axis.
-    inline float get_low_frequency() {
-        if (module == nullptr) return 0;
-        return module->get_low_frequency();
-    }
-
-    /// @brief Return the maximum frequency to render on the x axis.
-    inline float get_high_frequency() {
-        if (module == nullptr) return APP->engine->getSampleRate() / 2;
-        return module->get_high_frequency();
-    }
+    /// UI-owned mapping for both the cached grid and live cursor.
+    Fourier::SpectrumCoordinates axes;
+    float get_low_frequency() const { return axes.low_frequency; }
+    float get_high_frequency() const { return axes.high_frequency; }
 
  public:
     /// @brief Initialize a new spectrum analyzer display widget.
@@ -980,7 +959,7 @@ struct SpectrumAnalyzerDisplay : TransparentWidget {
         // Render hovered frequency above the plot in the top left.
         const float hover_freq = get_hover_freq(
             mouse_position,
-            module->get_frequency_scale(),
+            axes.frequency_scale,
             get_low_frequency(),
             get_high_frequency()
         );
@@ -993,19 +972,28 @@ struct SpectrumAnalyzerDisplay : TransparentWidget {
             nvgTextAlign(args.vg, NVG_ALIGN_MIDDLE | NVG_ALIGN_RIGHT);
             nvgText(args.vg, pad_left + 140, pad_top / 2, note.tuning_string().c_str(), NULL);
         }
-        ;
         // Render the y position.
-        const auto mouse_position_string = mouse_position_to_string(mouse_position, module->get_magnitude_scale());
+        const auto mouse_position_string = mouse_position_to_string(mouse_position, axes.magnitude_scale);
         nvgTextAlign(args.vg, NVG_ALIGN_MIDDLE | NVG_ALIGN_RIGHT);
         nvgText(args.vg, box.size.x - pad_right - 3, pad_top / 2, mouse_position_string.c_str(), NULL);
     }
 
     /// @brief Invalidate static artwork when its rendering inputs change.
-    void prepare_axes_cache() {
-        axes_cache->prepare(box.size, {{get_low_frequency(), get_high_frequency(),
-            module ? module->get_sample_rate() : APP->engine->getSampleRate(),
-            static_cast<float>(module ? module->get_frequency_scale() : FrequencyScale::Logarithmic),
-            static_cast<float>(module ? module->get_magnitude_scale() : MagnitudeScale::Logarithmic60dB)}});
+    const SpectrumAnalyzer::DisplaySpectrum* prepare_axes_cache() {
+        const auto* spectrum = module ? &module->consume_display_spectrum() : nullptr;
+        if (spectrum && spectrum->count) {
+            axes = spectrum->coordinates;
+        } else {
+            // Before the first frame, show live controls or browser defaults.
+            axes.sample_rate = module ? module->get_sample_rate() : APP->engine->getSampleRate();
+            axes.low_frequency = module ? module->get_low_frequency() : 0.f;
+            axes.high_frequency = module ? module->get_high_frequency() : axes.sample_rate / 2.f;
+            axes.frequency_scale = module ? module->get_frequency_scale() : FrequencyScale::Logarithmic;
+            axes.magnitude_scale = module ? module->get_magnitude_scale() : MagnitudeScale::Logarithmic60dB;
+        }
+        axes_cache->prepare(box.size, {{axes.low_frequency, axes.high_frequency, axes.sample_rate,
+            static_cast<float>(axes.frequency_scale), static_cast<float>(axes.magnitude_scale)}});
+        return spectrum;
     }
 
     /// @brief Rasterize the static background/grid and cache label layout.
@@ -1036,7 +1024,7 @@ struct SpectrumAnalyzerDisplay : TransparentWidget {
         nvgStroke(args.vg);
         nvgClosePath(args.vg);
         // - Ticks
-        switch (module == nullptr ? FrequencyScale::Logarithmic : module->get_frequency_scale()) {
+        switch (axes.frequency_scale) {
         case FrequencyScale::Linear:
             draw_x_ticks_linear(args);
             break;
@@ -1044,10 +1032,10 @@ struct SpectrumAnalyzerDisplay : TransparentWidget {
             draw_x_ticks_logarithmic(args);
             break;
         default:
-            throw std::runtime_error("Invalid frequency scale " + std::to_string(static_cast<int>(module->get_frequency_scale())));
+            throw std::runtime_error("Invalid frequency scale " + std::to_string(static_cast<int>(axes.frequency_scale)));
         }
         // Draw the magnitude (Y) axis.
-        switch (module == nullptr ? MagnitudeScale::Logarithmic60dB : module->get_magnitude_scale()) {
+        switch (axes.magnitude_scale) {
         case MagnitudeScale::Linear:
             draw_y_ticks_linear(args);
             break;
@@ -1058,7 +1046,7 @@ struct SpectrumAnalyzerDisplay : TransparentWidget {
             draw_y_ticks_logarithmic(args, -120.f, 12.f, std::vector<int>{12, 0, -12, -24, -48, -60, -96, -120});
             break;
         default:
-            throw std::runtime_error("Invalid magnitude scale " + std::to_string(static_cast<int>(module->get_magnitude_scale())));
+            throw std::runtime_error("Invalid magnitude scale " + std::to_string(static_cast<int>(axes.magnitude_scale)));
         }
     }
 
@@ -1066,11 +1054,10 @@ struct SpectrumAnalyzerDisplay : TransparentWidget {
     /// @param args the arguments for the current draw call
     void drawLayer(const DrawArgs& args, int layer) override {
         if (layer == 1) {  // Render as a light/display w/o dimming features
-            prepare_axes_cache();
+            const auto* spectrum = prepare_axes_cache();
             axes_cache->draw_cached(args);
             const auto font = APP->window->loadFont(asset::plugin(plugin_instance, "res/Font/Arial/Bold.ttf"));
             if (font) axes_cache->draw_labels(args, font->handle, axis_font_size, axis_font_color);
-            const auto* spectrum = module ? &module->consume_display_spectrum() : nullptr;
             if (spectrum && spectrum->count > 0) {
                 draw_coefficients(args, spectrum->points[0].data(), spectrum->count, 1.5, {{{1.f, 0.f, 0.f, 1.f}}}, {{{1.f, 0.f, 0.f, 0.35f}}});
                 draw_coefficients(args, spectrum->points[1].data(), spectrum->count, 1.5, {{{0.f, 1.f, 0.f, 1.f}}}, {{{0.f, 1.f, 0.f, 0.35f}}});

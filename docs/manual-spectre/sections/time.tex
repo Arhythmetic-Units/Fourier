@@ -25,8 +25,8 @@ one quarter of the history width represents about $2.73\,\mathrm{s}$ of
 captured time. This is an estimate, not a cursor time measurement. Pauses are
 excluded, and resuming can finish a window that began before the pause; the
 first resumed columns need not represent uninterrupted real-world time.
-After a sample-rate change, wait a full sweep before using one time scale
-for the entire image.
+Changing the sample rate clears the image and restarts the sweep at the left
+edge when capture is running.
 
 \paragraph{Know what a level means}
 For a steady isolated sine, unity gain, zero Slope, no smoothing, AC coupling

@@ -1,5 +1,22 @@
 # Change Log
 
+## 2.3.2 (Unreleased)
+
+### Fixed
+
+-   Keep Fourier's axes and cursor readings aligned with the displayed
+    spectrum when changing frequency bounds or scales during a hop.
+-   Clear Spectre's history and restart the sweep when Rack changes sample
+    rate, including while paused. Old bins can no longer appear at new
+    frequencies.
+-   Synchronize Run state with patch saving and sample rate with display
+    reads in both modules.
+
+### Changed
+
+-   Share frequency bounds and frame settings across both analyzers and
+    remove a redundant analysis reset in Spectre.
+
 ## 2.3.1 (2026-12-22)
 
 -   Add Zenodo metadata and link Christian Kauten’s ORCID in the software

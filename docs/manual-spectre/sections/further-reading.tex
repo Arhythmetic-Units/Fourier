@@ -8,8 +8,7 @@ refresh add further visible delay.
 Analysis settings take effect at the start of the next frame and affect new
 columns. Turning Run off pauses any unfinished frame; resuming completes it
 before starting another. Changing Rack's sample rate discards unfinished
-analysis. Allow new history to replace older columns before comparing results
-across that change.
+analysis and clears the recorded columns, even while paused.
 
 Analysis runs on Rack's audio engine thread. Work is spread across sample
 calls to reduce processing bursts, but the module still contributes to the
