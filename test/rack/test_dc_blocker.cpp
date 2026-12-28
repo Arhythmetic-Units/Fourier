@@ -13,14 +13,14 @@ TEST_CASE("DC blocker SIMD lanes agree with independent scalar filters") {
     Fourier::DCBlocker<float_4> vector;
     std::array<Fourier::DCBlocker<float>, 4> scalar;
     for (int phase = 0; phase < 3; ++phase) {
-        CAPTURE(phase);
+        CATCH_CAPTURE(phase);
         if (phase > 0) {
             // Different normalized widths catch accidental lane broadcasting.
             const float_4 widths(10.f, 750.f, 3000.f, 12000.f);
             const float_4 rates(44100.f, 48000.f, 96000.f, 48000.f);
             vector.setTransitionWidth(widths, rates);
             for (int lane = 0; lane < 4; ++lane) {
-                CAPTURE(lane);
+                CATCH_CAPTURE(lane);
                 scalar[lane].setTransitionWidth(widths[lane], rates[lane]);
                 // Recovering Hz subtracts a near-unity pole. Optimized scalar
                 // algebra can cancel that subtraction; vector rounding remains.
@@ -44,7 +44,7 @@ TEST_CASE("DC blocker SIMD lanes agree with independent scalar filters") {
                                 0.3f + 0.7f * std::sin(0.17f * n));
             const float_4 actual = vector.process(input);
             for (int lane = 0; lane < 4; ++lane) {
-                CAPTURE(n, lane);
+                CATCH_CAPTURE(n, lane);
                 const float expected = scalar[lane].process(input[lane]);
                 // Allow a few float ULPs for optimized scalar/SIMD arithmetic.
                 REQUIRE(actual[lane] == Catch::Approx(expected).epsilon(2e-6f).margin(2e-6f));

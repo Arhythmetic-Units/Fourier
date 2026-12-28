@@ -72,7 +72,7 @@ TEST_CASE("Spectre recreates its texture after NanoVG context destruction") {
     SpectralImageDisplay display(&module);
     display.setSize(Vec(465, 350));
     for (int cycle = 0; cycle < 3; ++cycle) {
-        CAPTURE(cycle);
+        CATCH_CAPTURE(cycle);
         TestRenderer renderer;
         rack::widget::Widget::ContextCreateEvent event;
         event.vg = renderer.vg;
@@ -455,7 +455,7 @@ void drive_spectre(Spectrogram& module, size_t sample,
 TEST_CASE("Spectre latches smoothing and window changes at the next frame boundary") {
     const auto control = GENERATE("time smoothing", "frequency smoothing", "window");
     const size_t phase = GENERATE(1u, 512u, 1023u);
-    CAPTURE(control, phase);
+    CATCH_CAPTURE(control, phase);
     RackContext context;
     Spectrogram changed, boundary, unchanged;
     for (auto* module : {&changed, &boundary, &unchanged}) configure_spectre(*module);
@@ -508,7 +508,7 @@ TEST_CASE("Spectre latches smoothing and window changes at the next frame bounda
 TEST_CASE("Spectre sample-rate changes discard pending nonzero input and averaging") {
     const size_t phase = GENERATE(1u, 512u, 1023u);
     const float rate = GENERATE(44100.f, 96000.f);
-    CAPTURE(phase, rate);
+    CATCH_CAPTURE(phase, rate);
     RackContext context;
     context.context.engine->setSampleRate(48000.f);
     Spectrogram reused;
@@ -619,7 +619,7 @@ void check_plot_hover(Display& display, float left, float width, bool live) {
     rack::widget::EventState events;
     display.setSize(Vec(width, 350.f));
     const auto hover = [&](Vec position, bool inside) {
-        CAPTURE(position.x, position.y, width, live);
+        CATCH_CAPTURE(position.x, position.y, width, live);
         rack::widget::EventContext context;
         rack::widget::Widget::HoverEvent event;
         event.context = &context;

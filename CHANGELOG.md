@@ -1,5 +1,12 @@
 # Change Log
 
+## Unreleased
+
+### Fixed
+
+-   Resolve compiler warnings in plugin, test, and benchmark builds.
+    Use the macOS 11 deployment target for Apple Silicon with older Rack SDKs.
+
 ## 2.3.3 (2026-12-28)
 
 ### Changed

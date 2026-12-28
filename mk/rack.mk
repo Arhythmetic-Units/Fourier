@@ -1,8 +1,10 @@
 # Headless suites share build flags; instrumentation stays out of the plugin.
 RACK_TEST_INSTRUMENT ?=
 RACK_TEST_BUILD := .build/test/rack
+# Prefix Catch2 messages to keep Rack's INFO and WARN macros intact.
+RACK_CATCH_FLAGS := -Idep/Catch2 -DCATCH_CONFIG_PREFIX_MESSAGES
 # Catch2 supplies main(), not the SDK's Windows Unicode entry point.
-RACK_TEST_FLAGS := $(filter-out -std=% -municode,$(CXXFLAGS)) -std=c++14 -pthread -Idep/Catch2
+RACK_TEST_FLAGS := $(filter-out -std=% -municode,$(CXXFLAGS)) -std=c++14 -pthread $(RACK_CATCH_FLAGS)
 ifneq ($(RACK_TEST_INSTRUMENT),)
 RACK_TEST_BUILD := .build/instrumented/$(RACK_TEST_INSTRUMENT)/rack
 # Clang does not support GCC's -fno-gnu-unique. Preserve SDK ABI and
@@ -61,7 +63,7 @@ benchmark-display: .build/benchmark/rack/display$(RACK_TEST_SUFFIX)
 
 # Catch2 Rack benchmarks use SDK optimization and floating-point flags.
 BENCHMARK_ARGS ?=
-RACK_BENCHMARK_FLAGS = $(filter-out -std=% -municode,$(CXXFLAGS)) -std=c++14 -pthread -Idep/Catch2
+RACK_BENCHMARK_FLAGS = $(filter-out -std=% -municode,$(CXXFLAGS)) -std=c++14 -pthread $(RACK_CATCH_FLAGS)
 RACK_BENCHMARK_NAMES := dsp coordinates graphics modules
 RACK_BENCHMARK_OBJECTS := $(addprefix .build/benchmark/rack/,$(addsuffix .cpp.o,$(RACK_BENCHMARK_NAMES)))
 RACK_BENCHMARK_BINARIES := $(addprefix .build/benchmark/rack/,$(addsuffix $(RACK_TEST_SUFFIX),$(RACK_BENCHMARK_NAMES)))

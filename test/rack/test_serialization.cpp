@@ -74,7 +74,7 @@ TEST_CASE("Factory presets load complete state and share names across modules") 
     for (int model_index = 0; model_index < 2; ++model_index) {
         const auto model = models[model_index];
         for (const auto& path : rack::system::getEntries("presets/" + model->slug)) {
-            CAPTURE(path, sample_rate);
+            CATCH_CAPTURE(path, sample_rate);
             REQUIRE(rack::system::getExtension(path) == ".vcvm");
             const auto name = rack::system::getFilename(path);
             CHECK(name.find_first_of(" \t\n") == std::string::npos);
@@ -104,7 +104,8 @@ TEST_CASE("Factory presets load complete state and share names across modules") 
                 CHECK(json_number_value(value) >= quantity->minValue);
                 // Full-band bounds may exceed Nyquist at low sample rates.
                 const int high_id = model_index == 0
-                    ? SpectrumAnalyzer::PARAM_HIGH_FREQUENCY : Spectrogram::PARAM_HIGH_FREQUENCY;
+                    ? static_cast<int>(SpectrumAnalyzer::PARAM_HIGH_FREQUENCY)
+                    : static_cast<int>(Spectrogram::PARAM_HIGH_FREQUENCY);
                 const float maximum = id == high_id
                     ? std::max(20000.f, quantity->maxValue) : quantity->maxValue;
                 CHECK(json_number_value(value) <= maximum);
@@ -142,7 +143,7 @@ TEST_CASE("Factory presets load complete state and share names across modules") 
     REQUIRE(names[1].erase("DecibelInspection.vcvm") == 1);
     CHECK(names[0] == names[1]);
     for (const auto& name : names[0]) {
-        CAPTURE(name);
+        CATCH_CAPTURE(name);
         std::unique_ptr<rack::engine::Module> fourier(modelSpectrumAnalyzer->createModule());
         std::unique_ptr<rack::engine::Module> spectre(modelSpectrogram->createModule());
         Json first(json_load_file(("presets/SpectrumAnalyzer/" + name).c_str(), 0, nullptr), json_decref);
@@ -173,7 +174,7 @@ TEST_CASE("Factory presets load complete state and share names across modules") 
 TEST_CASE("Fourier saves and reloads each option independently of run state") {
     RackContext context;
     for (unsigned settings = 0; settings < 16; ++settings) {
-        CAPTURE(settings);
+        CATCH_CAPTURE(settings);
         const bool running = settings & 1;
         const bool fill = settings & 2;
         const bool bezier = settings & 4;
@@ -193,7 +194,7 @@ TEST_CASE("Fourier saves and reloads each option independently of run state") {
         const bool values[] = {running, fill, bezier, ac_coupled};
         REQUIRE(json_object_size(saved.get()) == 4);
         for (unsigned i = 0; i < 4; ++i) {
-            CAPTURE(keys[i]);
+            CATCH_CAPTURE(keys[i]);
             REQUIRE(json_is_boolean(json_object_get(saved.get(), keys[i])));
             CHECK(bool(json_boolean_value(json_object_get(saved.get(), keys[i]))) == values[i]);
         }
@@ -230,7 +231,7 @@ TEST_CASE("Spectre saves and reloads every supported color map") {
     for (int value = 0;
          value < static_cast<int>(Fourier::ColorMap::Function::NumFunctions);
          ++value) {
-        CAPTURE(value);
+        CATCH_CAPTURE(value);
         module.color_map = static_cast<Fourier::ColorMap::Function>(value);
         Json saved(module.dataToJson(), json_decref);
         REQUIRE(json_is_integer(json_object_get(saved.get(), "color_map")));
@@ -261,7 +262,7 @@ TEST_CASE("Spectre defaults missing or invalid saved color maps to Magma") {
         "{\"color_map\": {}}"
     };
     for (const auto patch : patches) {
-        CAPTURE(patch);
+        CATCH_CAPTURE(patch);
         Json saved(json_loads(patch, 0, nullptr), json_decref);
         REQUIRE(saved);
         module.color_map = Fourier::ColorMap::Function::Gray;
@@ -295,7 +296,7 @@ TEST_CASE("Menu setting changes participate in Rack undo and redo") {
     const auto keys = model == modelSpectrumAnalyzer ? fourier_keys : spectre_keys;
     const int count = 3;
     for (int i = 0; i < count; ++i) {
-        CAPTURE(model->slug, keys[i]);
+        CATCH_CAPTURE(model->slug, keys[i]);
         Json before(APP->engine->moduleToJson(module), json_decref);
         auto old_value = json_object_get(json_object_get(before.get(), "data"), keys[i]);
         Json value(json_is_string(old_value) ? json_string("legacy_linear") : json_is_boolean(old_value)
@@ -345,7 +346,7 @@ TEST_CASE("Spectre preserves numeric identities and defaults new state at full R
     REQUIRE(module->intensity_scale == Spectrogram::Intensity::Scale::Decibels);
     Json saved(module->toJson(), json_decref);
     for (const auto malformed : {"null", "true", "3", "[]", "{}", "\"bad\""}) {
-        CAPTURE(malformed);
+        CATCH_CAPTURE(malformed);
         module->params[9].setValue(-10.f);
         module->params[10].setValue(24.f);
         module->intensity_scale = Spectrogram::Intensity::Scale::Decibels;

@@ -22,6 +22,19 @@ override OBJECTS := $(patsubst %,.build/%.o,$(SOURCES)) $(OBJECTS) $(patsubst %,
 override DEPENDENCIES := $(patsubst %,.build/%.d,$(SOURCES))
 include $(RACK_DIR)/plugin.mk
 
+# Rack 2 targets macOS 10.9 even on Apple Silicon, which starts at 11.0.
+ifdef ARCH_MAC
+ifdef ARCH_ARM64
+ifeq ($(MAC_SDK_FLAGS),-mmacosx-version-min=10.9)
+MAC_SDK_FLAGS := -mmacosx-version-min=11.0
+endif
+endif
+endif
+
+# Treat external SDK headers as system headers. Keep tracking them for rebuilds.
+FLAGS := $(filter-out -I$(RACK_DIR)/include -I$(RACK_DIR)/dep/include,$(FLAGS))
+FLAGS := $(patsubst -MMD,-MD,$(FLAGS)) -isystem $(RACK_DIR)/include -isystem $(RACK_DIR)/dep/include
+
 .build/%.cpp.o: %.cpp Makefile mk/rack.mk
 	@mkdir -p $(@D)
 	$(CXX) $(CXXFLAGS) -c -o $@ $<

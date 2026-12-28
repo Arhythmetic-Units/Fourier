@@ -7,6 +7,7 @@
 #include <complex>
 #include <cstdlib>
 #include <limits>
+#include "../../test/rack/host.hpp"
 #include "fourier.hpp"
 #include "modules.hpp"
 #include "protocol.hpp"

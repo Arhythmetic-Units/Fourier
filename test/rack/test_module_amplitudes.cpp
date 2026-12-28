@@ -137,7 +137,7 @@ void check_spectrum(SpectrumAnalyzer& module, size_t length, size_t rotation,
     for (size_t lane = 0; lane < SpectrumAnalyzer::NUM_INPUTS; ++lane) {
         const auto& cable = cables[(rotation+lane) % cables.size()];
         for (size_t bin = 0; bin < spectrum.count; ++bin) {
-            CAPTURE(lane, bin);
+            CATCH_CAPTURE(lane, bin);
             const double expected = expected_magnitude(bin, length, lane,
                 cable, module.is_ac_coupled, module.get_sample_rate(), window) / display_scale;
             // Bound float FFT/filter error per input sample, then convert
@@ -159,7 +159,7 @@ void check_spectrum(Spectrogram& module, size_t length, size_t rotation,
     REQUIRE(column->revision > 0);
     REQUIRE(column->values.size() == length/2+1);
     for (size_t bin = 0; bin < column->values.size(); ++bin) {
-        CAPTURE(bin);
+        CATCH_CAPTURE(bin);
         const double expected = expected_magnitude(bin, length, 0,
             cables[rotation], module.is_ac_coupled, module.get_sample_rate(), window);
         CHECK(column->values[bin] == Catch::Approx(expected)
@@ -171,7 +171,7 @@ void check_spectrum(Spectrogram& module, size_t length, size_t rotation,
 /// Every cable/gain combination visits every Fourier lane and Spectre's port.
 template<typename Module>
 void check_amplitudes(Module& module, size_t length, const Window& window) {
-    CAPTURE(static_cast<int>(window.function));
+    CATCH_CAPTURE(static_cast<int>(window.function));
     module.set_window_function(window.function);
     module.set_time_smoothing(0.f);
     module.set_frequency_smoothing(FrequencySmoothing::None);
@@ -195,7 +195,7 @@ void check_amplitudes(Module& module, size_t length, const Window& window) {
         }
         // Also check returning to bypass after the filter has processed audio.
         for (const bool ac_coupled : {false, true, false}) {
-            CAPTURE(length, args.sampleRate, rotation, ac_coupled);
+            CATCH_CAPTURE(length, args.sampleRate, rotation, ac_coupled);
             module.is_ac_coupled = ac_coupled;
             const size_t hop = module.get_hop_length();
             // 24 time constants suppress the DC blocker's startup/disconnect
@@ -259,7 +259,7 @@ TEMPLATE_TEST_CASE("AC coupling rejects DC in short repeating polyphonic signals
     rack::contextSet(&context);
     context.engine = new rack::engine::Engine;
     for (const float rate : {44100.f, 96000.f, 192000.f}) {
-        CAPTURE(rate);
+        CATCH_CAPTURE(rate);
         context.engine->setSampleRate(rate);
         TestType module;
         module.is_ac_coupled = true;
@@ -295,7 +295,7 @@ TEMPLATE_TEST_CASE("AC coupling rejects DC in short repeating polyphonic signals
         // rounding bias injected by the same short waveform each period.
         const double peak = (1.0 + 1.75 + 0.875) * 16.0 / 5.0 * 2.0;
         for (size_t lane = 0; lane < TestType::NUM_INPUTS; ++lane) {
-            CAPTURE(lane);
+            CATCH_CAPTURE(lane);
             CHECK(std::abs(sum[lane] / measured) < 1e-6 * peak);
         }
     }
@@ -339,7 +339,7 @@ TEST_CASE("Spectre intensity mapping uses exact amplitude reference and safe pal
         for (const bool logarithmic : {false, true}) {
             for (const float frequency : {0.f, 500.f, 1000.f, 2000.f, rate / 2.f}) {
                 for (const float slope : {-4.5f, 0.f, 4.5f}) {
-                    CAPTURE(rate, logarithmic, frequency, slope);
+                    CATCH_CAPTURE(rate, logarithmic, frequency, slope);
                     const float row = logarithmic ? 1024.f * std::sqrt(frequency / (rate / 2.f)) :
                         frequency * 2048.f / rate;
                     const float bin = Intensity::row_bin(row, 1024.f, logarithmic);

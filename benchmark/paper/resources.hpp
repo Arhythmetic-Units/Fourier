@@ -117,12 +117,16 @@ void inspect(Factory factory, Run run, size_t operations) {
 #ifdef PAPER_ALLOCATION_AUDIT
 // The instrumented executable is single-threaded and separate from timed runs.
 // Returning malloc's original pointer preserves compatibility with native frees.
-void* operator new(std::size_t bytes) {
+// Keep both sides of the malloc/free pair out of line so GCC sees matching calls.
+[[gnu::noinline]] void* operator new(std::size_t bytes) {
     if (void* pointer = std::malloc(bytes ? bytes : 1)) { PaperResources::record(pointer, bytes); return pointer; }
     throw std::bad_alloc();
 }
 void* operator new[](std::size_t bytes) { return ::operator new(bytes); }
-void operator delete(void* pointer) noexcept { PaperResources::release(pointer); std::free(pointer); }
+[[gnu::noinline]] void operator delete(void* pointer) noexcept {
+    PaperResources::release(pointer);
+    std::free(pointer);
+}
 void operator delete[](void* pointer) noexcept { ::operator delete(pointer); }
 void operator delete(void* pointer, std::size_t) noexcept { ::operator delete(pointer); }
 void operator delete[](void* pointer, std::size_t) noexcept { ::operator delete(pointer); }

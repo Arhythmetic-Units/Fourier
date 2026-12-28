@@ -18,6 +18,7 @@
 #include <iomanip>
 #include <iostream>
 #include <string>
+#include "../../test/rack/host.hpp"
 #ifndef FOURIER_SPECTROGRAM_SOURCE
 #define FOURIER_SPECTROGRAM_SOURCE "../../src/Spectrogram.cpp"
 #endif

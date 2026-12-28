@@ -16,7 +16,7 @@ TEST_CASE("Development matrix keeps tuning and validation distinct", "[benchmark
         if (std::string(d.id) == "vdsp-analysis-float") vdsp = d.available;
         if (std::string(d.id) == "fftw-native-batch-float") fftw = d.available;
     }
-    REQUIRE(fast.size() == 52+(vdsp ? 8 : 0)+(fftw ? 4 : 0));
+    REQUIRE(fast.size() == 52u+(vdsp ? 8 : 0)+(fftw ? 4 : 0));
     for (const std::string backend : {"core-independent4-simd", "fourier", "spectre",
             "core-matched-batch-float", "core-matched-distributed-float", "pffft-native-batch-float", "pffft-native-hybrid-float"})
         REQUIRE(std::any_of(fast.begin(), fast.end(), [&](const Config& c) { return c.backend == backend; }));
