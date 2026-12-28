@@ -36,8 +36,8 @@ def best_values(values):
             for text in map(number, values)]
 
 
-def table(headers,rows,caption,label,columns=None):
-    return '\n'.join([r'\begin{table}[htbp]',r'\centering\small',
+def table(headers,rows,caption,label,columns=None,style=r'\small'):
+    return '\n'.join([r'\begin{table}[htbp]',r'\centering' + style,
         r'\begin{tabular}{@{}'+(columns or 'l'+'r'*(len(headers)-1))+r'@{}}',r'\toprule',
         ' & '.join(headers)+r' \\',r'\midrule',
         *[' & '.join(map(str,r))+r' \\' for r in rows],r'\bottomrule',r'\end{tabular}',
@@ -121,7 +121,7 @@ def generate():
             allcells.append(dict(header,**{k:r[k]for k in ('compute_ns_per_sample','aggregate_cpu_ns_per_sample','hop_median','hop_p95','hop_p99','block_p99','maximum','compute_misses','release_misses','observations')}))
             for s,v in r['sessions'].items():sessions.append(dict(header,session=s,**v))
             for p in r['records']:
-                processes.append(dict(header,session=p['session'],repeat=p['repeat'],raw=p['raw'],raw_sha256=p['raw_sha256'],compute_ns_per_sample=p['compute_ns_per_sample'],hop_median=(p['hop_peaks']or{}).get('median'),hop_count=(p['hop_peaks']or{}).get('count'),block_p99=p['blocks']['p99'],maximum=p['blocks']['maximum'],compute_misses=p['compute_budget_misses'],release_misses=p.get('release_misses'),observations=p['observations']))
+                processes.append(dict(header,session=p['session'],repeat=p['repeat'],raw=p['raw'],raw_sha256=p['raw_sha256'],compute_ns_per_sample=p['compute_ns_per_sample'],hop_median=(p['hop_peaks']or{}).get('median'),hop_p99=(p['hop_peaks']or{}).get('p99'),hop_count=(p['hop_peaks']or{}).get('count'),block_p99=p['blocks']['p99'],maximum=p['blocks']['maximum'],compute_misses=p['compute_budget_misses'],release_misses=p.get('release_misses'),observations=p['observations']))
     out['all-cells.csv']=csv_text(allcells);out['all-processes.csv']=csv_text(processes);out['all-sessions.csv']=csv_text(sessions)
     # Compact conference tables retain the same cells and aggregation as the
     # longer report. Only the displayed columns and captions differ.
@@ -138,34 +138,57 @@ def generate():
         r'Brackets give the two session summaries. Each row contains four processes, '
         r'16,384 blocks, and 1,024 complete hops. No block exceeded the '
         r'1,333\,$\mu$s budget.' + emphasis_note, 'tab:conference-baselines')
-    horizons = [('Batch', 36, 0), ('$H$', 21, 239),
-                ('$H/2$', 22, 119), ('$H/4$', 23, 59)]
-    horizon_rows = [study.cell('Granularity', index) for _, index, _ in horizons]
+    # Figure coordinates use the same rows and precision as the tables.
+    for family, batch, scheduled in zip(('Coop', 'Pffft', 'Vdsp', 'Fftw'),
+                                        baseline_rows[::2], baseline_rows[1::2]):
+        for mode, row in [('Batch', batch), ('Scheduled', scheduled)]:
+            macro(family + mode + 'X', row['compute_ns_per_sample'])
+            macro(family + mode + 'Y', row['hop_median'] / 1000)
+
+    horizons = [('vDSP batch', 'Immediate', 36), ('vDSP $H/4$', 'Quarter', 23),
+                ('vDSP $H/2$', 'Half', 22), ('vDSP $H$', 'Full', 21),
+                ('CoopFFT $H$', 'Simd', 31)]
+    horizon_rows = []
+    for label, key, index in horizons:
+        row = study.cell('Granularity', index)
+        config = study.data['groups']['Granularity']['configs'][index]
+        ages = {p['publication_age_samples'][k] for p in row['records']
+                for k in ('maximum', 'mean')}
+        assert len(ages) == 1
+        age = ages.pop() * 1000 / config['rate']
+        macro(key + 'Age', age)
+        macro(key + 'Burst', row['hop_median'] / 1000)
+        horizon_rows.append((label, age, row['compute_ns_per_sample'], row['hop_median'] / 1000))
+    labels, ages, costs, peaks = zip(*horizon_rows)
     out['conference-horizons.tex'] = table(
-        ['Finish after', 'Age (ms)', 'Cost', 'Peak'], list(zip(
-            [label for label, _, _ in horizons],
-            best_values([age / 48 for _, _, age in horizons]),
-            best_values([row['compute_ns_per_sample'] for row in horizon_rows]),
-            best_values([row['hop_median'] / 1000 for row in horizon_rows]))),
-        r'Four-channel vDSP analysis, $N=16384$, $H=240$, $D=64$, Hann. '
-        r'Age is endpoint-to-publication delay; cost is ns/sample for all four '
-        r'channels; peak is $\mu$s. Each row contains four processes and 3,840 '
-        r'blocks. Only the completion interval changes between hybrid rows.' + emphasis_note,
-        'tab:conference-horizons')
-    host_names = ['CoopFFT scheduled', 'vDSP batch', 'vDSP hybrid']
-    host_rows = [study.cell('Host', index) for index in (2, 15, 28)]
+        ['Path', 'Age (ms)', 'Cost', 'Peak'],
+        zip(labels, best_values(ages), best_values(costs), best_values(peaks)),
+        r'Four channels, $N=16384$, $H=240$, $D=64$, Hann. '
+        r'Age runs from endpoint to publication. Cost covers all four channels '
+        r'in ns/sample. Peak is the typical hop peak in $\mu$s. Each row includes '
+        r'four processes and 3,840 blocks. Fractions of $H$ give the number of '
+        r'calls available to finish each frame.' + emphasis_note, 'tab:conference-horizons')
+
+    host_rows = []
+    for label, key, index in [('CoopFFT', 'Core', 2), ('vDSP batch', 'Batch', 15),
+                              ('vDSP hybrid', 'Hybrid', 28), ('FFTW batch', 'FftwBatch', 41),
+                              ('FFTW hybrid', 'FftwHybrid', 54)]:
+        row = study.cell('Host', index)
+        for metric, suffix in [('hop_median', 'Median'), ('hop_p95', 'Upper'),
+                               ('hop_p99', 'Tail')]:
+            macros['Host' + key + suffix] = str(round(row[metric] / 1000))
+        host_rows.append((label, number(row['compute_ns_per_sample']), study.peak_range(row),
+                          round(row['hop_p99'] / 1000), round(row['maximum'] / 1000, 1),
+                          row['compute_misses'], row['release_misses']))
     out['conference-host.tex'] = table(
-        ['Analysis', 'Cost', 'Peak [sessions]', 'Misses'], list(zip(
-            host_names, best_values([row['compute_ns_per_sample'] for row in host_rows]),
-            [study.peak_range(row, peak) for row, peak in zip(
-                host_rows, best_values([row['hop_median'] / 1000 for row in host_rows]))],
-            best_values([row['release_misses'] for row in host_rows]))),
-        r'Actual Rack engine: one thread, four aligned four-channel Fourier '
-        r'modules, $N=2048$, $H=1440$, $D=64$, flattop. Cost is block wall '
-        r'ns/sample for the complete engine; peak is $\mu$s. Brackets give '
-        r'session summaries. Misses are late synthetic releases across 16,384 '
-        r'blocks per row, including wake lateness, not audio underruns.' + emphasis_note,
-        'tab:conference-host')
+        ['Analysis', 'Cost', 'Peak [sessions]', 'P99', 'Max', 'Over', 'Late'], host_rows,
+        r'Rack engine, one thread, four aligned four-channel Fourier modules, '
+        r'$N=2048$, $H=1440$, $D=64$, flattop. Cost is engine wall time in ns/sample. '
+        r'Typical hop peak (with session summaries), hop P99 and maximum block time '
+        r'are in $\mu$s. Over counts blocks exceeding the compute budget. Late counts '
+        r'synthetic release misses including wake lateness. Each row covers four '
+        r'processes and 16,384 blocks.', 'tab:conference-host',
+        style=r'\footnotesize\setlength{\tabcolsep}{2.4pt}')
     out['macros.tex']='% Generated by tools/study_paper.py; do not edit.\n'+''.join(r'\newcommand{\Study'+k+'}{'+v+'}\n'for k,v in sorted(macros.items()))
     out['provenance.json']=json.dumps(dict(schema=1,evidence_sha256=digest(SOURCE/'evidence.json'),receipt_sha256=digest(SOURCE/'receipt.json'),generator_sha256=digest(Path(__file__)),aggregation='two process means/medians within session; equal session weight; descriptive only',selections='all cells in CSV; printed selections in generator; no discarded observations',outputs={k:hashlib.sha256(v.encode()).hexdigest()for k,v in out.items()}),sort_keys=True,indent=2)+'\n'
     return out

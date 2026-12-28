@@ -138,8 +138,8 @@ without runtime diagnostics remain valid.
 ## External Campaigns And Reports
 
 FR-10 supplies generated, tracked manifests for
-[smoke](../../../latex/deprecated/whitepaper/benchmarks/history/configs/external-smoke.json), [pilot](../../../latex/deprecated/whitepaper/benchmarks/history/configs/external-pilot.json),
-and [focused extensions](../../../latex/deprecated/whitepaper/benchmarks/history/configs/external-extensions.json). Their explicit
+[smoke](https://github.com/Arhythmetic-Units/Fourier/blob/1f8b03488f678725fb7085f7b96e2dd1abe35daf/docs/latex/deprecated/whitepaper/benchmarks/history/configs/external-smoke.json), [pilot](https://github.com/Arhythmetic-Units/Fourier/blob/1f8b03488f678725fb7085f7b96e2dd1abe35daf/docs/latex/deprecated/whitepaper/benchmarks/history/configs/external-pilot.json),
+and [focused extensions](https://github.com/Arhythmetic-Units/Fourier/blob/1f8b03488f678725fb7085f7b96e2dd1abe35daf/docs/latex/deprecated/whitepaper/benchmarks/history/configs/external-extensions.json). Their explicit
 variants resolve these workload counts before process repetitions:
 
 | Variant | Required Providers | Smoke | Pilot | Extensions |
@@ -192,7 +192,7 @@ experiment-to-paper workflow are implemented and smoke-validated. Use the
 including setup, progress/logs, failure recovery, checked exports and bundles.
 [Spec 012](../../../../specs/archive/012-comparison-evidence-and-paper-integration.md)
 records the replacement measurements and
-[analysis handoff](../../../latex/deprecated/whitepaper/data/comparison-012/README.md). The user deferred
+[analysis handoff](https://github.com/Arhythmetic-Units/Fourier/blob/1f8b03488f678725fb7085f7b96e2dd1abe35daf/docs/latex/deprecated/whitepaper/data/comparison-012/README.md). The user deferred
 manuscript integration to the next agent. Historical confirmation status does
 not transfer to new code.
 Retain earlier results until the

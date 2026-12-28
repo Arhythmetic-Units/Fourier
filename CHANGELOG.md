@@ -16,6 +16,8 @@
 
 -   Share frequency bounds and frame settings across both analyzers and
     remove a redundant analysis reset in Spectre.
+-   Update both manuals with the display behavior and link to manuscript
+    version 6 of the CoopFFT whitepaper.
 
 ## 2.3.1 (2026-12-22)
 

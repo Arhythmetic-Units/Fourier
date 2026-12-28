@@ -36,9 +36,9 @@ build launches a benchmark or replaces its results.
 | [guides/](guides/) | Detailed measurement contracts and provider notes |
 | [lib/](lib/) | Private runner, validation, derivation and workflow implementation |
 | [tests/](tests/) | Python tests and small C++ verifier drivers |
-| [Archived inputs](../../latex/deprecated/whitepaper/benchmarks/history/README.md) | Older configurations and prototype reproduction tooling |
+| [Archived inputs](https://github.com/Arhythmetic-Units/Fourier/blob/1f8b03488f678725fb7085f7b96e2dd1abe35daf/docs/latex/deprecated/whitepaper/benchmarks/history/README.md) | Older configurations and prototype reproduction tooling |
 | [Current study evidence](../data/study-014/README.md) | Compact study 014 measurements and provenance |
-| [Comparison results](../../latex/deprecated/whitepaper/data/comparison-012/README.md) | Spec 012 replacement measurements and analysis/writing handoff |
+| [Comparison results](https://github.com/Arhythmetic-Units/Fourier/blob/1f8b03488f678725fb7085f7b96e2dd1abe35daf/docs/latex/deprecated/whitepaper/data/comparison-012/README.md) | Spec 012 replacement measurements and analysis/writing handoff |
 | [../tools/](../tools/) | Manuscript source expansion and consistency checks, not benchmarks |
 
 New runs, resolved plans, freezes, reports, selections and bundles belong in
@@ -82,6 +82,8 @@ paper campaign. The scalar/PFFFT checks need a Rack SDK; optional-provider and
 plot tests report their skips. A fresh `run --profile smoke` also builds and
 verifies the actual native executables, resources, numerical replay and reports.
 
+For commands and tests using the historical archive, use a checkout of
+`1f8b03488f678725fb7085f7b96e2dd1abe35daf` from the Fourier repository.
 Old `benchmarks/*.py` commands now live in `benchmarks/lib/`; old JSON files
 live in `docs/latex/deprecated/whitepaper/benchmarks/history/configs/`.
 Historical source archives retain their original paths and remain readable. No forwarding-script layer is needed:

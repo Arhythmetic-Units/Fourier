@@ -3,7 +3,7 @@
 Run these commands from the repository root. The workflow separates measured
 campaigns, checked reports, reviewed selections, generated paper assets and
 portable audit bundles. It does not publish externally. The replacement
-measurements are recorded in the [results handoff](../../../latex/deprecated/whitepaper/data/comparison-012/README.md).
+measurements are recorded in the [results handoff](https://github.com/Arhythmetic-Units/Fourier/blob/1f8b03488f678725fb7085f7b96e2dd1abe35daf/docs/latex/deprecated/whitepaper/data/comparison-012/README.md).
 Evidence retirement remains **DEFERRED** because all inventoried historical
 campaigns have retained dependencies. Implementation spec 004 is archived;
 [spec 012](../../../../specs/archive/012-comparison-evidence-and-paper-integration.md)

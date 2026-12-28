@@ -10,7 +10,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import study_paper
-from check_paper import check_links, check_study_assets
+from check_paper import check_links, check_study_assets, check_submission
 
 
 class PaperEvidenceTests(unittest.TestCase):
@@ -21,6 +21,31 @@ class PaperEvidenceTests(unittest.TestCase):
 
     def test_paper_matches_freshly_derived_evidence(self):
         check_study_assets(self.tex, self.assets)
+
+    def test_submission_rejects_stale_abstract(self):
+        title = self.tex.split('pdftitle={')[1].split('}')[0]
+        guide = (study_paper.PAPER / 'arxiv.md').read_text()
+        check_submission(self.tex, title, guide)
+        with self.assertRaises(AssertionError):
+            check_submission(self.tex, title, guide.replace('6.67 microseconds', '7 microseconds'))
+
+    def test_tail_and_overrun_statistics(self):
+        host = self.assets['conference-host.tex']
+        self.assertIn('572 & 1016.2 & 0 & 18', host)
+        self.assertIn('835 & 3514.5 & 1 & 38', host)
+        self.assertIn('1442 & 1927.4 & 3 & 419', host)
+        self.assertIn('CoopFFT $H$ & 4.98 & 1080 & 93.6', self.assets['conference-horizons.tex'])
+        self.assertNotIn(r'\textbf', host)
+
+    def test_arbitrary_block_bound_on_repeating_quotas(self):
+        for work in range(1, 34):
+            for hop in range(1, 18):
+                schedule = [(i+1)*work//hop - i*work//hop for i in range(hop)]
+                for start in range(hop):
+                    total = 0
+                    for length in range(1, 3*hop+1):
+                        total += schedule[(start+length-1) % hop]
+                        self.assertLess(abs(total*hop - length*work), hop)
 
     def test_changed_result_is_rejected(self):
         original = self.assets['conference-host.tex']

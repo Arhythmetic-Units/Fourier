@@ -25,6 +25,6 @@ python3 -m unittest discover -s docs/whitepaper/tools/tests
 ```
 
 The older split-source exporter lives with the
-[archived report tools](../../latex/deprecated/whitepaper/tools/README.md).
+[archived report tools](https://github.com/Arhythmetic-Units/Fourier/blob/1f8b03488f678725fb7085f7b96e2dd1abe35daf/docs/latex/deprecated/whitepaper/tools/README.md).
 Measurement collection uses the separate
 [benchmark workflow](../benchmarks/README.md).
