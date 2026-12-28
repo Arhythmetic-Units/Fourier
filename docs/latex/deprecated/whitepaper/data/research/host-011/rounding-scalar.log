@@ -1,3 +1,0 @@
-bytes=4 max absolute=0 max relative=0
-bytes=8 max absolute=1.42108547152020037e-14 max relative=4.43471159747948068e-16
-1672380 published bins within the explicit rounding bound; publication, rejection, reset and freeze checks passed
