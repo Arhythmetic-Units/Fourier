@@ -460,7 +460,8 @@ inline std::string verify(const Plan& p, const std::vector<Consumption>& consume
         out << "{\"accuracy\":" << n->accuracy_json() << ",\"controls\":" << n->controls() << ",\"publications\":[";
         bool comma = false;
         for (const auto& r : n->publications) {
-            if (comma) out << ','; comma = true;
+            if (comma) out << ',';
+            comma = true;
             out << "{\"sequence\":" << r.sequence << ",\"endpoint\":" << r.endpoint
                 << ",\"published_at\":" << r.published_at << ",\"column\":" << r.column << ",\"bins\":" << r.bins << '}';
         }
@@ -518,7 +519,8 @@ inline std::string measure(const Plan& p) {
 #endif
         out << ",\"origin\":" << origin << ",\"aggregate_cpu_ns\":" << cpu_cost << ",\"observations\":[";
         for (size_t i = 0; i < observations.size(); ++i) {
-            if (i) out << ','; const auto& r = observations[i];
+            if (i) out << ',';
+            const auto& r = observations[i];
             out << "{\"block\":" << i << ",\"frame\":" << origin+r.sample << ",\"samples\":" << r.samples
                 << ",\"rate\":" << rates[i] << ",\"duration_ns\":" << r.finish-r.start
                 << ",\"wake_ns\":" << r.wake << ",\"start_ns\":" << r.start << ",\"finish_ns\":" << r.finish
@@ -526,12 +528,14 @@ inline std::string measure(const Plan& p) {
         }
         out << "],\"lifecycle\":[";
         for (size_t i = 0; i < lifecycle.size(); ++i) {
-            if (i) out << ','; const auto& r = lifecycle[i];
+            if (i) out << ',';
+            const auto& r = lifecycle[i];
             out << "{\"block\":" << r.block << ",\"kind\":\"" << r.kind << "\",\"duration_ns\":" << r.ns << '}';
         }
         out << "],\"consumption\":[";
         for (size_t i = 0; i < consumption.size(); ++i) {
-            if (i) out << ','; const auto& r = consumption[i];
+            if (i) out << ',';
+            const auto& r = consumption[i];
             out << "{\"node\":" << r.node << ",\"sequence\":" << r.snapshot.sequence
                 << ",\"endpoint\":" << r.snapshot.endpoint << ",\"published_at\":" << r.snapshot.published_at
                 << ",\"checksum\":" << r.snapshot.checksum << ",\"stable\":true"

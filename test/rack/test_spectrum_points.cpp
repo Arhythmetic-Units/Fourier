@@ -29,14 +29,17 @@ namespace {
 thread_local bool track_allocations = false;
 thread_local size_t allocation_count = 0;
 }
-void* operator new(size_t bytes) {
+// Keep both sides of the malloc/free pair out of line so GCC sees matching calls.
+[[gnu::noinline]] void* operator new(size_t bytes) {
     if (track_allocations) ++allocation_count;
     if (void* value = std::malloc(bytes ? bytes : 1)) return value;
     throw std::bad_alloc();
 }
 void* operator new[](size_t bytes) { return ::operator new(bytes); }
-void operator delete(void* value) noexcept { std::free(value); }
-void operator delete[](void* value) noexcept { std::free(value); }
+[[gnu::noinline]] void operator delete(void* value) noexcept { std::free(value); }
+void operator delete[](void* value) noexcept { ::operator delete(value); }
+void operator delete(void* value, std::size_t) noexcept { ::operator delete(value); }
+void operator delete[](void* value, std::size_t) noexcept { ::operator delete(value); }
 
 TEST_CASE("Spectrum coordinates preserve per-channel magnitudes across settings") {
     rack::Context context;
@@ -75,9 +78,11 @@ TEST_CASE("Spectrum coordinates preserve per-channel magnitudes across settings"
             const auto& snapshot = module.consume_display_spectrum();
             REQUIRE(snapshot.count == length / 2 + 1);
             std::array<std::vector<Vec>, 4> linear;
-            for (size_t lane = 0; lane < 4; ++lane)
-                linear[lane].assign(snapshot.points[lane].begin(),
-                    snapshot.points[lane].begin() + snapshot.count);
+            for (size_t lane = 0; lane < 4; ++lane) {
+                REQUIRE(snapshot.count <= snapshot.points[lane].size());
+                linear[lane].resize(snapshot.count);
+                std::copy_n(snapshot.points[lane].begin(), snapshot.count, linear[lane].begin());
+            }
             for (size_t lane = 0; lane < 3; ++lane) {
                 const auto peak = std::max_element(linear[lane].begin(), linear[lane].end(),
                     [](const Vec& a, const Vec& b) { return a.y < b.y; });
@@ -165,7 +170,7 @@ TEST_CASE("Scheduled SIMD spectra agree with independent scalar lanes") {
                 if (ready) {
                     for (size_t k = 0; k < actual.size(); ++k)
                         for (size_t lane = 0; lane < 4; ++lane) {
-                            CAPTURE(n, octave, i, k, lane);
+                            CATCH_CAPTURE(n, octave, i, k, lane);
                             // Unnormalized sums scale with N. Rack fast-math may
                             // round scalar/SIMD products and magnitudes differently;
                             // compare per-sample amplitudes, including near-zero bins.
@@ -220,7 +225,7 @@ TEST_CASE("SIMD quotas match scalar lanes through cache and hop transitions") {
                     REQUIRE(index == emitted.size());
                 }
                 for (size_t k : emitted) for (size_t lane = 0; lane < 4; ++lane) {
-                    CAPTURE(n, hop, phase, k, lane);
+                    CATCH_CAPTURE(n, hop, phase, k, lane);
                     REQUIRE(actual[k].s[lane]/n == Catch::Approx(expected[lane][k]/n)
                         .margin(32*std::numeric_limits<float>::epsilon()));
                 }
@@ -322,7 +327,7 @@ void require_same_curve(const SpectrumAnalyzer::DisplaySpectrum& actual,
     REQUIRE(actual.count == expected.count);
     for (size_t lane = 0; lane < 4; ++lane)
         for (size_t bin = 0; bin < actual.count; ++bin) {
-            CAPTURE(lane, bin);
+            CATCH_CAPTURE(lane, bin);
             REQUIRE(actual.points[lane][bin].x == expected.points[lane][bin].x);
             REQUIRE(actual.points[lane][bin].y == expected.points[lane][bin].y);
         }
@@ -335,7 +340,7 @@ TEST_CASE("Fourier latches mid-frame controls at the next frame boundary") {
         "frequency smoothing", "frequency scale", "magnitude scale", "bounds and slope");
     // Just after frame start, transform work, and partially emitted output.
     const size_t phase = GENERATE(1u, 256u, 511u);
-    CAPTURE(control, phase);
+    CATCH_CAPTURE(control, phase);
     rack::Context context;
     rack::contextSet(&context);
     context.engine = new rack::engine::Engine;
@@ -474,7 +479,7 @@ TEST_CASE("Fourier run button freezes capture while finishing and publishing ana
 TEST_CASE("Fourier sample-rate changes discard pending nonzero input and averaging") {
     const size_t phase = GENERATE(1u, 256u, 511u);
     const float rate = GENERATE(44100.f, 96000.f);
-    CAPTURE(phase, rate);
+    CATCH_CAPTURE(phase, rate);
     rack::Context context;
     rack::contextSet(&context);
     context.engine = new rack::engine::Engine;

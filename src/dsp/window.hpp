@@ -93,8 +93,8 @@ inline T bartlett(const T& n, const T& N, const bool& is_symmetric = true) {
 ///
 /// \f$
 /// w[n] = \begin{cases}
-///   1 - 6n^2 + 6|n|^3 & |n| < \frac{1}{2}          \\
-///   2 (1 - |n|)^3     & \frac{1}{2} \le |n| \le 1  \\
+///   1 - 6n^2 + 6|n|^3 & |n| < \frac{1}{2}          \\[0pt]
+///   2 (1 - |n|)^3     & \frac{1}{2} \le |n| \le 1  \\[0pt]
 ///   0                 & \text{otherwise}
 /// \end{cases}
 /// \f$
@@ -199,7 +199,7 @@ inline T bohman(const T& n, const T& N, const bool& is_symmetric = true) {
 ///   \sin\bigg(\pi\big(\frac{2n}{N-\mathrm{1}_{symmetric}}-1\big)\bigg)
 ///   }{
 ///   \pi\big(\frac{2n}{N-\mathrm{1}_{symmetric}}-1\big)
-/// } & n \ne \frac{N-\mathrm{1}_{symmetric}}{2} \\
+/// } & n \ne \frac{N-\mathrm{1}_{symmetric}}{2} \\[0pt]
 /// 1 & \text{otherwise}
 /// \end{cases}
 /// \f$
@@ -422,7 +422,7 @@ enum class Function {
 };
 
 /// @brief Return a vector of window function names.
-static const std::vector<std::string>& names() {
+inline const std::vector<std::string>& names() {
     static const std::vector<std::string> names = {
         "Boxcar",
         "Bartlett",
@@ -767,7 +767,7 @@ inline T gaussian(const T& n, const T& N, const bool& is_symmetric = true, const
 ///
 /// \f$
 /// w[n] = \begin{cases}
-/// 0.5\bigg(1+\cos\big(\pi\frac{|k−M|−\alpha M}{(1-\alpha)M}\big)\bigg) & |k-M| \ge \alpha M \\
+/// 0.5\bigg(1+\cos\big(\pi\frac{|k−M|−\alpha M}{(1-\alpha)M}\big)\bigg) & |k-M| \ge \alpha M \\[0pt]
 /// 1                                                                    & |k−M| < \alpha M
 /// \end{cases}
 /// \f$

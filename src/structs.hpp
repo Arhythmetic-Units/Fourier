@@ -33,7 +33,7 @@ enum class FrequencyScale {
 };
 
 /// @brief Return a vector of frequency scale names.
-static const std::vector<std::string>& frequency_scale_names() {
+inline const std::vector<std::string>& frequency_scale_names() {
     static const std::vector<std::string> names = {
         "Linear",
         "Logarithmic"
@@ -56,7 +56,7 @@ enum class MagnitudeScale {
 };
 
 /// @brief Return a vector of magnitude scale names.
-static const std::vector<std::string>& magnitude_scale_names() {
+inline const std::vector<std::string>& magnitude_scale_names() {
     static const std::vector<std::string> names = {
         "Linear",
         "Log 60dB",
@@ -111,7 +111,7 @@ enum class FrequencySmoothing {
 };
 
 /// @brief Return a vector of frequency smoothing names.
-static const std::vector<std::string>& frequency_smoothing_names() {
+inline const std::vector<std::string>& frequency_smoothing_names() {
     static const std::vector<std::string> names = {
         "None",
         "1/48 oct",

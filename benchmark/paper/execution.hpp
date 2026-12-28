@@ -318,8 +318,11 @@ class Session {
 #ifdef PAPER_FIXTURE_CLOCK
         output << ",\"fixture\":true";
 #endif
-        for (const auto& group : {std::make_pair("pre_timer_ns", &pre_timer),
-                                  std::make_pair("post_timer_ns", &post_timer)}) {
+        const std::pair<const char*, const std::vector<int64_t>*> timers[] = {
+            {"pre_timer_ns", &pre_timer},
+            {"post_timer_ns", &post_timer}
+        };
+        for (const auto& group : timers) {
             output << ",\"" << group.first << "\":[";
             for (size_t i = 0; i < group.second->size(); ++i) {
                 if (i) output << ',';

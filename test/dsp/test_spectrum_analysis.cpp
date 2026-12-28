@@ -38,6 +38,8 @@ void* operator new(size_t bytes) {
 void* operator new[](size_t bytes) { return ::operator new(bytes); }
 void operator delete(void* value) noexcept { std::free(value); }
 void operator delete[](void* value) noexcept { std::free(value); }
+void operator delete(void* value, std::size_t) noexcept { std::free(value); }
+void operator delete[](void* value, std::size_t) noexcept { std::free(value); }
 
 TEST_CASE("One-hop spectra match the original RFFT across frames and settings") {
     SpectrumAnalysis<float> analysis(16384, 32768);
