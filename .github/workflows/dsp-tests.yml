@@ -22,7 +22,7 @@ on:
       platform:
         description: Platform to check (routine CI uses Linux only)
         type: choice
-        options: [ubuntu-24.04, macos-14, windows-2022]
+        options: [ubuntu-24.04, macos-15, windows-2022]
         default: ubuntu-24.04
 
 permissions:
@@ -39,10 +39,10 @@ jobs:
     timeout-minutes: 15
     env:
       RACK_SDK_VERSION: '2.6.3'
-      RACK_SDK_SHA256: ${{ inputs.platform == 'macos-14' && 'a256d7f8c97c004419db4bef5a5f461c250c4ad2d877ab2e4454ecefd1a847cf' || inputs.platform == 'windows-2022' && 'b5983ccc4ace9c2af29bcac07a18fdcca02e382485d3e7680520f9b789a58f0f' || '9571627becc12092c3279fc473e48dda62ca049b1d6158ee157996547568393d' }}
-      RACK_PLATFORM: ${{ inputs.platform == 'macos-14' && 'mac-arm64' || inputs.platform == 'windows-2022' && 'win-x64' || 'lin-x64' }}
-      RACK_LIBRARY: ${{ inputs.platform == 'macos-14' && 'libRack.dylib' || inputs.platform == 'windows-2022' && 'libRack.dll.a' || 'libRack.so' }}
-      PLUGIN_BINARY: ${{ inputs.platform == 'macos-14' && 'plugin.dylib' || inputs.platform == 'windows-2022' && 'plugin.dll' || 'plugin.so' }}
+      RACK_SDK_SHA256: ${{ inputs.platform == 'macos-15' && 'a256d7f8c97c004419db4bef5a5f461c250c4ad2d877ab2e4454ecefd1a847cf' || inputs.platform == 'windows-2022' && 'b5983ccc4ace9c2af29bcac07a18fdcca02e382485d3e7680520f9b789a58f0f' || '9571627becc12092c3279fc473e48dda62ca049b1d6158ee157996547568393d' }}
+      RACK_PLATFORM: ${{ inputs.platform == 'macos-15' && 'mac-arm64' || inputs.platform == 'windows-2022' && 'win-x64' || 'lin-x64' }}
+      RACK_LIBRARY: ${{ inputs.platform == 'macos-15' && 'libRack.dylib' || inputs.platform == 'windows-2022' && 'libRack.dll.a' || 'libRack.so' }}
+      PLUGIN_BINARY: ${{ inputs.platform == 'macos-15' && 'plugin.dylib' || inputs.platform == 'windows-2022' && 'plugin.dll' || 'plugin.so' }}
     defaults:
       run:
         shell: ${{ inputs.platform == 'windows-2022' && 'msys2 {0}' || 'bash' }}

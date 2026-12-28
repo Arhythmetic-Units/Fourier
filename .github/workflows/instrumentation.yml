@@ -25,7 +25,7 @@ concurrency:
 jobs:
   instrumented:
     name: ${{ inputs.mode }} (${{ inputs.suite }})
-    runs-on: ${{ inputs.mode == 'tsan' && 'macos-14' || 'ubuntu-24.04' }}
+    runs-on: ${{ inputs.mode == 'tsan' && 'macos-15' || 'ubuntu-24.04' }}
     timeout-minutes: 15
     env:
       CXX: ${{ inputs.mode == 'tsan' && 'clang++' || 'clang++-18' }}
