@@ -93,11 +93,11 @@ def main():
         assert title in ' '.join(path.read_text().split()), path
     assert 'not yet deposited on arXiv' in (ROOT / 'CITATION.cff').read_text()
     assert 'kauten2026fourier' in (PAPER / 'CITATION.bib').read_text()
-    assert 'manuscript version 6' in tex
+    assert r'\date{December 28, 2026}' in tex
+    assert r'\fancyhead[R]{\small Preprint}' in tex
+    assert 'pdfsubject={Conference-length preprint on distributing FFT-based analysis across audio samples}' in tex
+    assert 'manuscript version' not in tex.lower()
     version = json.loads((ROOT / 'plugin.json').read_text())['version']
-    assert f'Release v{version}, manuscript version 6' in tex
-    assert f'pdfsubject={{Release v{version}; manuscript version 6.' in tex
-    assert f'Preprint / v{version}' in tex
     for path in [ROOT / 'CITATION.cff', ROOT / 'README.md', PAPER / 'CITATION.bib']:
         assert 'Manuscript version 6' in path.read_text(), path
         assert f'Release v{version}; Manuscript version 6' in path.read_text(), path
