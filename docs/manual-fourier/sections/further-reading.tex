@@ -12,11 +12,11 @@ also discards unfinished analysis. Let new audio fill the frame before making
 comparisons after either change. Fourier continues analyzing retained audio
 when Run is off, as described in the Run section.
 
-Analysis runs on Rack's audio engine thread. Work is spread across sample
-calls to reduce processing bursts, but the module still contributes to the
-patch's CPU load. This does not guarantee that a heavily loaded patch will
-meet its audio deadlines.
+Fourier uses CoopFFT (Cooperative Fast Fourier Transform) to analyze audio
+on Rack's engine thread. CoopFFT spreads the work across successive audio
+samples to reduce processing bursts. This delays each display update by
+about one analysis interval and can increase overall CPU usage. A heavily
+loaded patch can still experience audio dropouts.
 
-For the scheduling method and performance measurements, see
-\href{https://github.com/Arhythmetic-Units/Fourier/tree/main/docs/whitepaper}{\textit{CoopFFT: Bounded-Work Scheduling for FFT-Based Spectral Analysis in Real-Time Audio}}.
-The paper's README links to the archived proofs and supporting algorithms.
+For details and performance measurements, see the
+\href{https://arhythmetic-units.com/research/coopfft/}{CoopFFT research page}.
