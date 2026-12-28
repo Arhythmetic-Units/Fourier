@@ -25,6 +25,5 @@ Rack's module initialization resets the controls to their defaults, enables
 Run and AC coupling, selects Magma and Decibels, restores Floor/Ceil to
 $-90$/$0\,\mathrm{dB}$ and Linear to 0/100\%, and clears the history. Changing Rack's
 sample rate changes the available frequency range, bin spacing, and sweep
-duration. Existing history is not cleared automatically and is displayed
-using the new frequency mapping; allow a full sweep to replace it before
-comparing frequencies at the new sample rate.
+duration. Spectre clears the history so each column uses the new frequency
+mapping. If Run is off, the image stays blank until you resume capture.

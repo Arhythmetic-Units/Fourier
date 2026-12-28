@@ -17,9 +17,9 @@
   the lower handle for quiet detail. Choose Linear for less visible weak background
   detail, or raise Floor in Decibels mode.
   Color saturation does not mean the stored magnitude was clipped.
-  \item[Old and new bands disagree after a sample-rate change] Allow a full
-  sweep to replace history acquired at the old sample rate before comparing
-  frequencies. Check the frequency bounds as well.
+  \item[Blank image after a sample-rate change] Spectre clears history when
+  the frequency spacing changes. Enable Run to record new columns and check
+  the frequency bounds.
   \item[Analysis uses too much CPU] Spectre performs analysis on Rack's
   audio engine thread despite having no audio outputs. Turn Run off when
   inspecting a frozen image to pause buffering and FFT processing. Its FFT

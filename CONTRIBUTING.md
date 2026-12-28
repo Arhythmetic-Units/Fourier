@@ -250,13 +250,17 @@ frames and clear analysis history. Fourier's retained ring is prepared for
 the maximum panel hop at the current sample rate.
 
 Fourier maps each four-lane output bin through `SpectrumCoordinates` into a
-producer-owned curve snapshot. A constant-size atomic exchange publishes the
+producer-owned curve snapshot. Its latched coordinates also drive the grid
+and cursor until the next publication. An atomic exchange publishes the
 complete snapshot; the display keeps the consumer slot until its next read.
 Spectre writes each output bin directly into the next column mailbox and
 publishes when the hop completes. Its coefficient history lives only in the
-UI, which recolors changed columns. Slope, color map, frequency scale, or
-sample rate rebuild all pixels; cropping/resizing reuse the image. Unchanged
-draws do not upload an image. Both modules have no audio outputs.
+UI, which recolors changed columns. Rate changes publish cleared columns
+before exposing the new rate. The UI blanks mismatched columns during a
+concurrent scan and imports all retained slots on a rate transition. Slope,
+color map, frequency scale, or sample rate rebuild all pixels. Cropping and
+resizing reuse the image. Unchanged draws do not upload an image. Both
+modules have no audio outputs.
 
 Read the actual processing functions before changing run/freeze semantics:
 the two modules do not currently gate their processing identically. Also
@@ -285,11 +289,14 @@ flags make concurrent access safe.
 
 Steady-state analysis and live FFT/window/smoothing changes do not allocate.
 Construction prepares maximum-size storage. Increasing the host sample rate
-can grow Fourier's retained-input ring in `onSampleRateChange`; that callback
-may allocate. Spectre's reset still clears and publishes all history columns.
+can grow Fourier's retained-input ring in `onSampleRateChange`. That callback
+may allocate. Spectre clears and publishes all columns at reset and rate changes.
 These lifecycle costs, UI work, OS scheduling, atomics, and unequal unit costs
-prevent a broad claim of constant-time or hard real-time behavior. Existing
-panel/menu state sharing is separate from the synchronized spectrum buffers.
+prevent a broad claim of constant-time or hard real-time behavior. Rack's
+`moduleToJson` and `stepBlock` can overlap, so Run is atomic. Rate reads
+also cross the UI boundary. Menu changes use `moduleFromJson`, which excludes
+processing. Keep widget actions on the UI thread and use Rack's parameter
+APIs for host controls.
 
 ### Compatibility
 

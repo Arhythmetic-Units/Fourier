@@ -17,8 +17,7 @@ identifiers:
     value: "10.5281/zenodo.25516967"
     description: Zenodo concept DOI for all software versions
 repository-code: "https://github.com/Arhythmetic-Units/Fourier"
-version: "2.3.1"
-date-released: "2026-12-22"
+version: "2.3.2"
 license: GPL-3.0-or-later
 keywords:
   - digital signal processing
@@ -43,4 +42,4 @@ preferred-citation:
   month: 12
   version: "6"
   url: "https://arhythmetic-units.com/research/coopfft/"
-  notes: "Release v2.3.1; Manuscript version 6; not yet deposited on arXiv"
+  notes: "Release v2.3.2; Manuscript version 6; not yet deposited on arXiv"

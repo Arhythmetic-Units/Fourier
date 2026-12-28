@@ -1,7 +1,7 @@
 # CoopFFT: Bounded-Work Scheduling For FFT-Based Spectral Analysis In Real-Time Audio
 
 A two-column conference-style preprint by Christian Kauten
-(Arhythmetic Units), release v2.3.1 (manuscript version 6), dated
+(Arhythmetic Units), release v2.3.2 (manuscript version 6), dated
 December 28, 2026. It explains how to distribute FFT-based analysis across sample
 calls and evaluates the tradeoff between processing bursts, total work, and
 result age.
@@ -84,6 +84,6 @@ records content and rendering equivalence.
 [CITATION.bib](CITATION.bib), [CITATION.cff](../../CITATION.cff), and the
 [project README](../../README.md#citation) identify
 *CoopFFT: Bounded-Work Scheduling for FFT-Based Spectral Analysis in Real-Time Audio*,
-release v2.3.1 (manuscript version 6). After a public deposit, update them with
+release v2.3.2 (manuscript version 6). After a public deposit, update them with
 its actual identifier and URL. Source and artwork terms remain in
 [LICENSING.md](../../LICENSING.md).
