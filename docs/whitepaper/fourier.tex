@@ -196,20 +196,23 @@
 {\pdfbookmark[1]{Abstract}{abstract}}
 \begin{abstract}
 \noindent
-Real-time audio systems must complete their work within strict timing
-constraints. Spectrum analyzers can complicate this requirement by
-concentrating substantial computation into occasional processing blocks, even
-when their average computational cost is low. We present CoopFFT, a
-cooperative approach to spectral analysis that distributes computation across
-successive audio samples. By making the fast Fourier transform resumable and
-extending the same scheduling strategy to the surrounding analysis pipeline,
-CoopFFT allows spectral analysis to progress incrementally alongside audio
-processing. We evaluate this approach in two visualizers for the VCV Rack
-modular synthesizer. Our results demonstrate that distributing computation can
-substantially reduce processing bursts at the expense of additional
-computational overhead and display latency. We examine this trade-off and
-identify the conditions under which cooperative scheduling offers a practical
-advantage over conventional batch processing.
+Real-time spectral analysis requires balancing computational efficiency,
+processing latency, and the distribution of computational work over time.
+Conventional implementations of the fast Fourier transform (FFT) concentrate
+computation at frame boundaries, potentially producing substantial
+processing bursts despite low average computational cost. We present
+CoopFFT, a cooperative scheduling approach to spectral analysis that
+distributes computation across successive input samples. The method combines
+a resumable radix-2 FFT with incremental windowing, spectrum reconstruction,
+and smoothing. We derive an integer scheduling rule that bounds the
+deviation from proportional work allocation to less than one computational
+credit over any contiguous block of samples. We evaluate the approach
+against conventional and hybrid FFT implementations in two real-time audio
+spectrum visualizers. Our results demonstrate that cooperative scheduling
+can substantially reduce processing bursts at the expense of additional
+computational overhead and publication latency. We examine this trade-off
+and identify the conditions under which cooperative scheduling offers a
+practical advantage over conventional batch processing.
 \end{abstract}
 \par\vspace{0.7em}
 \noindent\textbf{Keywords:} CoopFFT; spectral analysis; cooperative scheduling;
