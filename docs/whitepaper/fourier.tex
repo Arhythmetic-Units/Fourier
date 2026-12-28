@@ -334,14 +334,15 @@ over its hop can move work out of one block and into subsequent blocks.
 % Source: figures/sample-schedule.tex (now inline)
 \begin{figure}[tb]
 \centering
-\begin{tikzpicture}[x=0.57cm,y=0.6cm,font=\footnotesize,>=Latex]
-\node[anchor=west] at (0,3.1) {\textbf{Batch: one long processing call}};
-\draw[->] (0,1.85) -- (13.8,1.85);
-\draw[fill=accent!25,draw=accent] (0.2,1.85) rectangle (1.1,2.85);
-\node[anchor=west] at (1.5,2.45) {window $+$ FFT $+$ output};
-\fill[accent] (0.65,1.85) circle (2pt);
-\node[anchor=west] at (1.5,2.02) {publish immediately};
-\node[anchor=west] at (0,0.95) {\textbf{CoopFFT: resume on successive calls}};
+\begin{tikzpicture}[x=0.59cm,y=0.55cm,font=\footnotesize,>=Latex]
+\node[anchor=west] at (0,3.85) {\textbf{Batch: one long processing call}};
+\draw[->] (0,2.25) -- (13.8,2.25);
+\draw[fill=accent!25,draw=accent] (0.2,2.25) rectangle (1.1,3.25);
+\fill[accent] (0.65,2.25) circle (2pt);
+\node[anchor=west] (batch) at (1.5,2.75) {window $+$ FFT $+$ output};
+\node[anchor=east] (immediate) at (13.1,2.75) {publish immediately};
+\draw[->,accent] (batch.east) -- (immediate.west);
+\node[anchor=west] at (0,1.2) {\textbf{CoopFFT: resume on successive calls}};
 \draw[->] (0,-0.2) -- (13.8,-0.2);
 \foreach \x in {0.2,1.2,2.2} {
   \draw[fill=ink!20,draw=ink] (\x,-0.2) rectangle +(0.65,0.48);
@@ -352,19 +353,21 @@ over its hop can move work out of one block and into subsequent blocks.
 \foreach \x in {10.2,11.2,12.2} {
   \draw[fill=accent!45,draw=accent] (\x,-0.2) rectangle +(0.65,0.48);
 }
-\node[anchor=north,align=center] at (1.5,-0.3) {window /\\pack};
-\node[anchor=north] at (6.5,-0.3) {FFT butterflies};
-\node[anchor=north,align=center] at (11.5,-0.3) {magnitudes /\\output};
-\draw[<->] (0.2,-1.5) -- (12.85,-1.5);
-\node[fill=white,inner sep=2pt] at (6.5,-1.5) {one hop: $H$ sample calls};
-\draw[->,accent] (12.85,0.85) -- (12.85,0.3);
-\node[anchor=east] at (12.65,0.7) {publish};
+\node[anchor=north west] at (0,-0.38) {window / pack};
+\node[anchor=north] at (6,-0.38) {FFT butterflies};
+\node[anchor=north east] at (13.6,-0.38) {magnitudes / output};
+\node[inner sep=3pt] (hop) at (6.525,-1.75) {one hop: $H$ sample calls};
+\draw[<-] (0.2,-1.75) -- (hop.west);
+\draw[->] (hop.east) -- (12.85,-1.75);
+\draw[->,accent] (12.525,1.3) -- (12.525,0.4);
+\node[anchor=east] at (12.35,1.2) {publish};
 \end{tikzpicture}
 \caption{The same selected frame can be computed at its endpoint or spread
 over the following hop. Input capture continues in both cases. Bars are
 conceptual work slices, not timing measurements; stages and bar heights are
 not to scale. CoopFFT publishes the result on the last call.}
 \label{fig:schedule}
+\vspace{-10pt}
 \end{figure}
 
 \subsection{A resumable FFT}
