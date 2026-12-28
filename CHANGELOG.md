@@ -1,5 +1,14 @@
 # Change Log
 
+## 2.3.3 (2026-12-28)
+
+### Changed
+
+-   Clarify how CoopFFT schedules analysis work and bounds the work per
+    audio block in the paper.
+-   Explain the display delay in both manuals and update the paper citation.
+    Plugin behavior is unchanged.
+
 ## 2.3.2 (2026-12-28)
 
 ### Fixed

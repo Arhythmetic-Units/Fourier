@@ -210,7 +210,7 @@ supplies the same report entry.
   year        = {2026},
   month       = dec,
   type        = {Technical report},
-  note        = {Release v2.3.2; Manuscript version 6; not yet deposited on arXiv},
+  note        = {Release v2.3.3; Manuscript version 6; not yet deposited on arXiv},
   url         = {https://arhythmetic-units.com/research/coopfft/},
 }
 ```
@@ -234,7 +234,7 @@ To reference a manual itself, use its dedicated BibTeX `@manual` entry:
 -   [Fourier manual citation](docs/manual-fourier/CITATION.bib)
 -   [Spectre manual citation](docs/manual-spectre/CITATION.bib)
 
-These entries identify the author, manual title, version 2.3.2, release month,
+These entries identify the author, manual title, version 2.3.3, release month,
 and version-specific PDF URL. Cite the version you consulted; update the
 metadata and URL if you use another release. Mathematical background and
 algorithm references are collected in the [technical report][report];
