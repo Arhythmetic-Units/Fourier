@@ -1,6 +1,6 @@
 # Change Log
 
-## 2.3.2 (Unreleased)
+## 2.3.2 (2026-12-28)
 
 ### Fixed
 
