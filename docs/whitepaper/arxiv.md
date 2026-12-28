@@ -34,7 +34,7 @@ Christian Kauten (Arhythmetic Units)
 ### Abstract
 
 ```text
-An audio spectrum analyzer can have a low average cost yet consume most of a processing block when several transforms coincide. We present CoopFFT, a resumable radix-2 fast Fourier transform (FFT) and a schedule for windowing, spectrum reconstruction, smoothing, and display output on the audio thread. We assign integer credits to analysis operations. For a fixed schedule, the allocation to any contiguous block differs from its proportional share by less than one credit. A frame is published on the last sample call of its hop. We evaluate two VCV Rack visualizers in two sessions on one Apple M1 Pro. We measure bursts by the median of the longest block times in successive complete hops. For a 4096-point scalar FFT, scheduling the same implementation reduces this peak from 52.2 to 6.67 microseconds while increasing instrumented time per sample by 18%. With four aligned analyzers on one engine thread, the peak falls from 890 microseconds for vDSP batch processing to 201 microseconds for CoopFFT, with 33% more time per sample and about 30 ms of additional publication delay. At 16384 points with four channels and a 5 ms hop, a hybrid that schedules work around an intact vDSP transform has lower cost and peak time than CoopFFT. Smaller typical bursts did not consistently reduce synthetic deadline misses.
+Real-time audio systems must complete their work within strict timing constraints. Spectrum analyzers can complicate this requirement by concentrating substantial computation into occasional processing blocks, even when their average computational cost is low. We present CoopFFT, a cooperative approach to spectral analysis that distributes computation across successive audio samples. By making the fast Fourier transform resumable and extending the same scheduling strategy to the surrounding analysis pipeline, CoopFFT allows spectral analysis to progress incrementally alongside audio processing. We evaluate this approach in two visualizers for the VCV Rack modular synthesizer. Our results demonstrate that distributing computation can substantially reduce processing bursts at the expense of additional computational overhead and display latency. We examine this trade-off and identify the conditions under which cooperative scheduling offers a practical advantage over conventional batch processing.
 ```
 
 ### Comments
@@ -56,8 +56,8 @@ blank. The Zenodo identifier in the project metadata belongs to the software.
 2.  Verify the author, affiliation, email, disclosure of AI assistance, and
     any applicable funding or institutional acknowledgments.
 3.  Compare the arXiv preview with the local eight-page PDF. Check the title,
-    equations (5)-(7), Figures 2-4, Table 4, and the 14 references. Check the
-    abstract preview for the microsecond units and percentages.
+    equations (5)-(7), Figures 2-4, Table 4, and the 14 references. Check that
+    the abstract matches the manuscript.
 4.  After announcement, use the assigned identifier and abstract URL to update
     the paper citation, project documentation, citation checks and research page.
 

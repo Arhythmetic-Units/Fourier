@@ -27,7 +27,7 @@ class PaperEvidenceTests(unittest.TestCase):
         guide = (study_paper.PAPER / 'arxiv.md').read_text()
         check_submission(self.tex, title, guide)
         with self.assertRaises(AssertionError):
-            check_submission(self.tex, title, guide.replace('6.67 microseconds', '7 microseconds'))
+            check_submission(self.tex, title, guide.replace('### Abstract\n\n```text\n', '### Abstract\n\n```text\nStale draft. '))
 
     def test_tail_and_overrun_statistics(self):
         host = self.assets['conference-host.tex']
