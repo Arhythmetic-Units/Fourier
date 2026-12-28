@@ -6,7 +6,7 @@ It preserves the contender shortlist, research questions, adapter requirements,
 measurement contracts and implementation evidence. Replacement measurements,
 portable evidence and retained historical dependencies are recorded in
 [spec 012](../../../../specs/archive/012-comparison-evidence-and-paper-integration.md)
-and its [results handoff](../../../latex/deprecated/whitepaper/data/comparison-012/README.md).
+and its [results handoff](https://github.com/Arhythmetic-Units/Fourier/blob/1f8b03488f678725fb7085f7b96e2dd1abe35daf/docs/latex/deprecated/whitepaper/data/comparison-012/README.md).
 [Spec 013](../../../../specs/archive/013-comparison-paper.md) records the subsequent
 manuscript analysis and publication checks.
 
@@ -28,4 +28,4 @@ Neither tooling completion nor the new results alone permits deleting them.
 Use the existing [publication protocol](protocol.md) for current build commands
 and measurement semantics. The conference manuscript uses the later study 014
 evidence. Spec 012 confirmation results and the extended report remain in the
-[deprecated archive](../../../latex/deprecated/whitepaper/README.md).
+[deprecated archive](https://github.com/Arhythmetic-Units/Fourier/blob/1f8b03488f678725fb7085f7b96e2dd1abe35daf/docs/latex/deprecated/whitepaper/README.md).

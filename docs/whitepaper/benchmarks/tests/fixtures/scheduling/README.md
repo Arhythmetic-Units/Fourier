@@ -4,7 +4,7 @@ These five gzip files preserve complete raw CSV bytes from spec 012's existing
 measurement archives. They are regression evidence, not newly collected data.
 `provenance.json` records the original campaign metadata/hash, bundle/member,
 raw SHA-256, workload contract, and checked process summary. Bundle paths are
-relative to [`data/comparison-012`](../../../../../latex/deprecated/whitepaper/data/comparison-012/README.md).
+relative to [`data/comparison-012`](https://github.com/Arhythmetic-Units/Fourier/blob/1f8b03488f678725fb7085f7b96e2dd1abe35daf/docs/latex/deprecated/whitepaper/data/comparison-012/README.md).
 Compression uses a zero gzip timestamp; decompression reproduces the original
 raw hash. Recorded metadata paths retain the original `docs/whitepaper`
 prefix; tests resolve them under `docs/latex/deprecated/whitepaper` and verify

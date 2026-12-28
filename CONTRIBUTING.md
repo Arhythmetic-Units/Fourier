@@ -238,7 +238,7 @@ cadence. Settings latch at each frame start; mid-frame changes apply next hop.
 The original `OnTheFlyFFT/RFFT` APIs remain available for other DSP users.
 The [conference paper](docs/whitepaper/fourier.tex) explains the work bound,
 input lifetime, and publication delay. The separately retained
-[extended report](docs/latex/deprecated/whitepaper/fourier.tex) contains detailed derivations,
+[extended report](https://github.com/Arhythmetic-Units/Fourier/blob/1f8b03488f678725fb7085f7b96e2dd1abe35daf/docs/latex/deprecated/whitepaper/fourier.tex) contains detailed derivations,
 smoothing equations, and supporting algorithms. The user manuals focus on controls, displays, operating behavior, and practical setting
 choices, and link to the report for mathematical details.
 
@@ -1048,9 +1048,9 @@ allocation-free live settings. Rack coverage adds scalar/SIMD comparison,
 curve ownership and publication, coordinate mapping, module allocation checks,
 and Spectre's exact cadence and freeze/resume behavior.
 
-The [historical pipeline campaign](docs/latex/deprecated/whitepaper/data/pipeline/README.md)
+The [historical pipeline campaign](https://github.com/Arhythmetic-Units/Fourier/blob/1f8b03488f678725fb7085f7b96e2dd1abe35daf/docs/latex/deprecated/whitepaper/data/pipeline/README.md)
 retains pre-integration timing evidence and reproduction sources in an archive.
-It is not a benchmark of the current plugin. Verify that artifact separately:
+Run the historical verifier from a checkout of the linked revision.
 
 ```shell
 python3 docs/latex/deprecated/whitepaper/tools/check_pipeline.py
@@ -1347,8 +1347,8 @@ metadata, and scheduling examples. `make -C docs/whitepaper source` packages
 only the canonical `fourier.tex`; `arxiv` also builds and validates the paper.
 The [whitepaper guide](docs/whitepaper/README.md) documents editing and export.
 Extended sources and appendices live in the
-[deprecated archive](docs/latex/deprecated/whitepaper/README.md), with their own
-build and `make -C docs/latex/deprecated/whitepaper check` target.
+[deprecated archive](https://github.com/Arhythmetic-Units/Fourier/blob/1f8b03488f678725fb7085f7b96e2dd1abe35daf/docs/latex/deprecated/whitepaper/README.md), with their own
+build and `make -C docs/latex/deprecated/whitepaper check` target in that revision.
 
 The [manuals and white paper workflow](.github/workflows/manuals.yml) runs a
 lightweight Python artifact/link check and publication-tool regressions on relevant

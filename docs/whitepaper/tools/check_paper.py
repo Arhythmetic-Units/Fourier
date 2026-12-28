@@ -39,6 +39,25 @@ def check_study_assets(tex, assets):
             raise ValueError(f'Changed, missing, or duplicate study block: {name}')
 
 
+def check_submission(tex, title, guide):
+    """Keep the plain-text arXiv fields synchronized with the preprint."""
+    fields = dict(re.findall(r'### (\w+)\n\n```text\n([^\n]+)\n```', guide))
+    assert fields['Title'] == title
+    assert fields['Authors'] == 'Christian Kauten (Arhythmetic Units)'
+    assert all(value.isascii() for value in fields.values())
+    abstract = tex.split(r'\begin{abstract}')[1].split(r'\end{abstract}')[0]
+    abstract = abstract.replace(r'\noindent', '')
+    values = dict(re.findall(r'\\newcommand\{(\\Study\w+)\}\{([\d.]+)\}', tex))
+    abstract = re.sub(r'\\Study\w+(?:\{\})?', lambda m: values[m[0].removesuffix('{}')], abstract)
+    abstract = abstract.replace(r'\,$\mu$s', ' microseconds').replace(r'\,', ' ').replace(r'\%', '%')
+    assert fields['Abstract'] == ' '.join(abstract.split())
+    assert len(fields['Abstract']) <= 1920 and '\\' not in fields['Abstract']
+    for kind in ('figure', 'table'):
+        count = tex.count(r'\begin{' + kind + '}')
+        assert f'{count} {kind}s' in fields['Comments']
+    assert fields['Comments'].split()[-1] in tex
+
+
 def main():
     tex = (PAPER / 'fourier.tex').read_text()
     check_study_assets(tex, generate())
@@ -63,7 +82,8 @@ def main():
             assert sum(quotas) == work and quotas[-1] > 0
             assert max(quotas) == math.ceil(work/horizon)
 
-    title = 'Scheduling FFT-Based Spectral Analysis in the Audio Processing Loop'
+    title = 'CoopFFT: Bounded-Work Scheduling for FFT-Based Spectral Analysis in Real-Time Audio'
+    check_submission(tex, title, (PAPER / 'arxiv.md').read_text())
     assert f'pdftitle={{{title}}}' in tex
     printed_title = re.search(r'\\title\{\\textbf\{(.*?)\}\}', tex, re.DOTALL).group(1)
     assert ' '.join(printed_title.replace(r'\\', ' ').split()) == title
@@ -73,14 +93,14 @@ def main():
         assert title in ' '.join(path.read_text().split()), path
     assert 'not yet deposited on arXiv' in (ROOT / 'CITATION.cff').read_text()
     assert 'kauten2026fourier' in (PAPER / 'CITATION.bib').read_text()
-    assert 'manuscript version 5' in tex
+    assert 'manuscript version 6' in tex
     version = json.loads((ROOT / 'plugin.json').read_text())['version']
-    assert f'Release v{version}, manuscript version 5' in tex
-    assert f'pdfsubject={{Release v{version}; manuscript version 5.' in tex
+    assert f'Release v{version}, manuscript version 6' in tex
+    assert f'pdfsubject={{Release v{version}; manuscript version 6.' in tex
     assert f'Preprint / v{version}' in tex
     for path in [ROOT / 'CITATION.cff', ROOT / 'README.md', PAPER / 'CITATION.bib']:
-        assert 'Manuscript version 5' in path.read_text(), path
-        assert f'Release v{version}; Manuscript version 5' in path.read_text(), path
+        assert 'Manuscript version 6' in path.read_text(), path
+        assert f'Release v{version}; Manuscript version 6' in path.read_text(), path
     assert r'\documentclass[10pt,letterpaper,twocolumn]{article}' in tex
     assert r'\appendix' not in tex
     assert not re.search(r'\\(?:input|include|includegraphics)\s*(?:\[.*?\])?\{', tex)

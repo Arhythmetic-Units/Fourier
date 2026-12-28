@@ -181,15 +181,15 @@ coding and documentation conventions. Coding agents should also follow
 
 ## Citation
 
-The [technical report][research], **Scheduling FFT-Based Spectral Analysis
-in the Audio Processing Loop**, explains the implementation, scheduling and
+The [current manuscript][report], **CoopFFT: Bounded-Work Scheduling
+for FFT-Based Spectral Analysis in Real-Time Audio**, explains the implementation, scheduling and
 latency model, prior work, and reproducible experiments. It names the approach
 **CoopFFT** (Cooperative Fast Fourier Transform). The [report README][report] includes build
 instructions for the [LaTeX project](docs/whitepaper/fourier.tex) and its
 self-contained source export.
 
 Release [v2.3.1](https://github.com/Arhythmetic-Units/Fourier/releases/tag/v2.3.1)
-includes both user manuals and the [whitepaper PDF][Whitepaper]. The
+includes both user manuals and the earlier [whitepaper PDF][Whitepaper]. The
 [publication workflow](.github/workflows/manuals.yml) builds and validates
 all three documents from the release tag before attaching them. The
 [report's build instructions][report] also support local PDF builds.
@@ -205,12 +205,12 @@ supplies the same report entry.
 ```bibtex
 @techreport{kauten2026fourier,
   author      = {Kauten, Christian},
-  title       = {Scheduling FFT-Based Spectral Analysis in the Audio Processing Loop},
+  title       = {{CoopFFT}: Bounded-Work Scheduling for {FFT}-Based Spectral Analysis in Real-Time Audio},
   institution = {Arhythmetic Units},
   year        = {2026},
-  month       = oct,
+  month       = dec,
   type        = {Technical report},
-  note        = {Release v2.3.1; Manuscript version 5; not yet deposited on arXiv},
+  note        = {Release v2.3.1; Manuscript version 6; not yet deposited on arXiv},
   url         = {https://arhythmetic-units.com/research/coopfft/},
 }
 ```
