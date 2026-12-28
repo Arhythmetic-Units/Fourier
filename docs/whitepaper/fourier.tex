@@ -11,7 +11,7 @@
 \usepackage{newtxmath}
 \usepackage[letterpaper,margin=0.75in]{geometry}
 \usepackage{microtype}
-\usepackage{booktabs,array}
+\usepackage{booktabs,array,tabularx}
 \usepackage{xcolor}
 \usepackage{graphicx}
 \usepackage{tikz}
@@ -27,7 +27,27 @@
 \definecolor{accent}{HTML}{B85C38}
 \definecolor{pale}{HTML}{F3F5F7}
 \usepackage[colorlinks=true,linkcolor=ink,citecolor=ink,urlcolor=ink]{hyperref}
-\hypersetup{pdftitle={CoopFFT: Bounded-Work Scheduling for FFT-Based Spectral Analysis in Real-Time Audio},pdfauthor={Christian Kauten},pdfsubject={Conference-length preprint on distributing FFT-based analysis across audio samples},pdfkeywords={CoopFFT, FFT, spectral analysis, cooperative scheduling, real-time audio, VCV Rack}}
+\usepackage{hyperxmp}
+\hypersetup{
+  keeppdfinfo,
+  pdflang={en-US},
+  pdfmetalang={en-US},
+  pdfdisplaydoctitle=true,
+  bookmarksnumbered=true,
+  bookmarksopen=true,
+  bookmarksopenlevel=1,
+  pdfpagemode=UseOutlines,
+  pdfstartview=FitH,
+  pdftype={Text},
+  pdfpublisher={Arhythmetic Units},
+  pdfurl={https://arhythmetic-units.com/research/coopfft/},
+  pdfcontacturl={https://orcid.org/0000-0002-5703-4696},
+  pdfcontactemail={arhythmetic.units@gmail.com},
+  pdftitle={CoopFFT: Bounded-Work Scheduling for FFT-Based Spectral Analysis in Real-Time Audio},
+  pdfauthor={Christian Kauten},
+  pdfsubject={Conference-length preprint on distributing FFT-based analysis across audio samples},
+  pdfkeywords={CoopFFT, FFT, spectral analysis, cooperative scheduling, real-time audio, VCV Rack}
+}
 \setlength{\columnsep}{0.25in}
 \setlength{\headheight}{14pt}
 \setlength{\emergencystretch}{1.5em}
@@ -36,6 +56,9 @@
 \titlespacing*{\section}{0pt}{2.2ex plus 0.5ex minus 0.2ex}{1ex}
 \titlespacing*{\subsection}{0pt}{1.7ex plus 0.4ex minus 0.2ex}{0.7ex}
 \raggedbottom
+\brokenpenalty=10000
+\widowpenalty=10000
+\clubpenalty=10000
 \pagestyle{fancy}
 \fancyhf{}
 \fancyhead[L]{\small\textsc{CoopFFT}}
@@ -154,8 +177,11 @@
 \newcommand{\StudyVdspScheduledX}{59.4}
 \newcommand{\StudyVdspScheduledY}{8.92}
 % END STUDY ASSET: macros.tex
-\title{\textbf{CoopFFT: Bounded-Work Scheduling for\\FFT-Based Spectral Analysis in Real-Time Audio}}
-\author{Christian Kauten\\Arhythmetic Units\\\small\href{mailto:arhythmetic.units@gmail.com}{arhythmetic.units@gmail.com}}
+\title{\textbf{CoopFFT: Bounded-Work Scheduling for \\FFT-Based Spectral Analysis in Real-Time Audio}}
+\author{%
+  \href{https://orcid.org/0000-0002-5703-4696}{Christian Kauten}\\
+  \href{https://arhythmetic-units.com/research/coopfft/}{Arhythmetic Units}\\
+  \small\href{mailto:arhythmetic.units@gmail.com}{arhythmetic.units@gmail.com}}
 \date{December 28, 2026}
 
 \pgfplotsset{study/.style={
@@ -167,6 +193,7 @@
 \begin{document}
 \twocolumn[\maketitle
 % Source: sections/abstract.tex (now inline)
+{\pdfbookmark[1]{Abstract}{abstract}}
 \begin{abstract}
 \noindent
 An audio spectrum analyzer can have a low average cost yet consume most of a
@@ -374,7 +401,8 @@ cross a stage boundary if it has work left to do.
 % Source: tables/scheduled-stages.tex (now inline)
 \begin{table}[tb]
 \centering\small
-\begin{tabular}{@{}p{0.22\linewidth}p{0.55\linewidth}r@{}}
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}Xr@{}}
 \toprule
 Stage & One operation & Credits \\
 \midrule
@@ -383,7 +411,7 @@ Transform & Execute one complex butterfly & $B$ \\
 Magnitude & Reconstruct one bin; compute magnitude and optional prefix sum & $K$ \\
 Output & Smooth one bin and write its display data & $oK$ \\
 \bottomrule
-\end{tabular}
+\end{tabularx}
 \caption{CoopFFT stages for real input. $M=N/2$ pairs and $K=M+1$ bins
 are processed in order. The last column gives the total credits per stage;
 $p$ and $o$ are preparation and output weights.}
@@ -981,6 +1009,7 @@ attractive when the native call itself remains too large and the display
 can tolerate a hop of delay. Check the resulting block distribution and
 aggregate cost under the intended host workload.
 
+\pdfbookmark[1]{Availability}{availability}
 \section*{Availability}
 The \href{https://github.com/Arhythmetic-Units/Fourier/tree/1f8b03488f678725fb7085f7b96e2dd1abe35daf/docs/whitepaper/data/study-014}{study archive}
 in the Fourier repository contains the measured source, process summaries,
@@ -990,11 +1019,13 @@ Table~\ref{tab:conference-baselines} uses Baselines 1, 4, 7, 10, 13, 16,
 19, 22. Table~\ref{tab:conference-horizons} uses Granularity 36, 23, 22,
 21, 31. Table~\ref{tab:conference-host} uses Host 2, 15, 28, 41, 54. The \href{https://github.com/Arhythmetic-Units/Fourier/tree/1f8b03488f678725fb7085f7b96e2dd1abe35daf/docs/latex/deprecated/whitepaper}{extended report}
 provides supporting derivations.
+\pdfbookmark[1]{Use of generative tools}{tools}
 \section*{Use of generative tools}
 OpenAI Codex assisted with manuscript revision, the block-bound proof,
 plotting code and validation against the retained measurements. This
 revision uses the original experimental records throughout.
 % Source: bibliography.tex (now inline)
+\pdfbookmark[1]{References}{references}
 \begin{thebibliography}{99}
 \small\raggedright
 \interlinepenalty=10000
@@ -1018,6 +1049,8 @@ analysis and synthesis,'' \emph{Proceedings of the IEEE}, vol. 65, no. 11,
 pp. 1558--1564, 1977.
 \href{https://doi.org/10.1109/PROC.1977.10770}{doi:10.1109/PROC.1977.10770}.
 
+% Balance the last page between complete references.
+\newpage
 \bibitem{harris1978}
 F. J. Harris, ``On the use of windows for harmonic analysis with the discrete
 Fourier transform,'' \emph{Proceedings of the IEEE}, vol. 66, no. 1,
@@ -1032,8 +1065,8 @@ pp. 377--393, 1999.
 
 \bibitem{hurchalla2010}
 J. Hurchalla, ``A time distributed FFT for efficient low latency convolution,''
-in \emph{129th Audio Engineering Society Convention}, paper 8257, 2010.
-\url{https://secure.aes.org/forum/pubs/conventions/?elib=15679}.
+in \emph{129th Audio Engineering Society Convention}, paper 8257, 2010.\newline
+{\footnotesize\url{https://secure.aes.org/forum/pubs/conventions/?elib=15679}.}
 
 \bibitem{battenberg2011}
 E. Battenberg and R. Avi\v{z}ienis, ``Implementing real-time partitioned
