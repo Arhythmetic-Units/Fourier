@@ -1,7 +1,8 @@
 \section{Timing And Further Reading}\label{sec:further-reading}
 
-Fourier prepares each spectrum over one Hop interval and displays it when
-complete. Longer Length settings include more past audio, Average slows the
+Fourier prepares each spectrum over one Hop interval. At the default Hop,
+the spectrum is ready about 30 ms after the last sample in the frame.
+Longer Length settings include more past audio, Average slows the
 response further, and Rack's display refresh adds its own delay. A shorter
 Hop therefore gives more frequent analyses without making a long frame
 instantaneous.
@@ -14,9 +15,11 @@ when Run is off, as described in the Run section.
 
 Fourier uses CoopFFT (Cooperative Fast Fourier Transform) to analyze audio
 on Rack's engine thread. CoopFFT spreads the work across successive audio
-samples to reduce processing bursts. This delays each display update by
-about one analysis interval and can increase overall CPU usage. A heavily
-loaded patch can still experience audio dropouts.
+samples. This can reduce processing bursts while increasing total CPU usage.
+The analysis delay affects when you see the result. It adds no latency to
+the audio signal, though a heavily loaded patch can still experience dropouts.
 
-For details and performance measurements, see the
-\href{https://arhythmetic-units.com/research/coopfft/}{CoopFFT research page}.
+For the scheduling method and performance measurements, see
+\href{https://arhythmetic-units.com/research/coopfft/}{\textit{CoopFFT:
+Bounded-Work Scheduling for FFT-Based Spectral Analysis in Real-Time Audio}}
+(submitted to arXiv).

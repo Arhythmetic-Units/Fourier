@@ -12,9 +12,11 @@ analysis and clears the recorded columns, even while paused.
 
 Spectre uses CoopFFT (Cooperative Fast Fourier Transform) to analyze audio
 on Rack's engine thread. CoopFFT spreads the work across successive audio
-samples to reduce processing bursts. This delays each display update by
-about one analysis interval and can increase overall CPU usage. A heavily
-loaded patch can still experience audio dropouts.
+samples. This can reduce processing bursts while increasing total CPU usage.
+The analysis delay affects when you see the result. It adds no latency to
+the audio signal, though a heavily loaded patch can still experience dropouts.
 
-For details and performance measurements, see the
-\href{https://arhythmetic-units.com/research/coopfft/}{CoopFFT research page}.
+For the scheduling method and performance measurements, see
+\href{https://arhythmetic-units.com/research/coopfft/}{\textit{CoopFFT:
+Bounded-Work Scheduling for FFT-Based Spectral Analysis in Real-Time Audio}}
+(submitted to arXiv).
