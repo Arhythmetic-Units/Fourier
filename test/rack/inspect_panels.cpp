@@ -236,7 +236,7 @@ int main(int argc, char** argv) {
                 }
                 spectre->intensity_scale = Spectrogram::Intensity::Scale::Decibels;
             }
-            std::vector<unsigned char> dark_pixels;
+            std::vector<unsigned char> dark_pixels, manual_pixels;
             std::unique_ptr<ModuleWidget> guides[2];
             // Exercise hover events on the actual widget through Rack's event state.
             for (int scenario = 0; scenario < 38; ++scenario) {
@@ -374,10 +374,13 @@ int main(int argc, char** argv) {
                         const int px = (origin + 10) * ratio;
                         const int py = height - 1 - static_cast<int>(50 * ratio);
                         const int background = pixels[(py * width + px) * 3];
-                        if (std::abs(background - (scenario == 37 ? 24 : 230)) > 3)
-                            throw std::runtime_error("Manual panel theme did not update");
+                        if (std::abs(background - 24) > 3)
+                            throw std::runtime_error("Manual panel must stay dark");
                     }
                 }
+                if (scenario == 36) manual_pixels = pixels;
+                if (scenario == 37 && pixels != manual_pixels)
+                    throw std::runtime_error("Manual artwork changed with Rack's theme");
                 if (scenario == 1) dark_pixels = pixels;
                 if (scenario == 5 && (pixels == dark_pixels) != preview)
                     throw std::runtime_error("Hover must highlight live controls only");

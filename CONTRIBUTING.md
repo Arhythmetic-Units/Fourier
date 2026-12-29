@@ -169,7 +169,7 @@ changing DSP, Rack modules, or displays.
 -   `src/plugin.cpp` registers the analyzers and their manual panels;
     `src/plugin.hpp` connects Rack,
     shared helpers, and the plugin instance.
--   `src/Manual.cpp` draws the two passive 36 HP guides using the shared
+-   `src/Manual.cpp` draws the two dark 36 HP guides using the shared
     themed panel cache, lettering, and wordmark.
 -   `src/SpectrumAnalyzer.cpp` contains the Fourier module, display, and
     widget. It analyzes four input ports using `simd::float_4` lanes.
@@ -672,8 +672,9 @@ frequency labels stay consistent and rendering does not change their values.
 Scenarios 8--12 move the cursor inside Fourier's plot and into each surrounding
 gutter; 13--17 do the same for Spectre. They check event targets and verify that
 leaving the plot restores the image without the cursor overlay.
-Scenarios 36 and 37 switch the two 36 HP manual panels from light to dark
-and check their dimensions, lack of controls, and background colors.
+Scenarios 36 and 37 switch Rack from light to dark and verify that both
+36 HP manual panels stay dark and render identically. They also check
+the guides' dimensions and lack of controls.
 On a standard-density desktop, native and one-pixel density are the same.
 The inspector does not open an audio device
 or exercise mouse dragging or patch loading.

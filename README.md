@@ -81,8 +81,8 @@ Spectre uses a fixed 2048-sample FFT and 1024-sample hop.
 
 Search the module browser for **Fourier Manual** or **Spectre Manual**.
 Place the 36 HP guide beside its analyzer or anywhere else in the rack.
-Both guides follow Rack's **Prefer dark panels** setting. The illustrations
-are static and need no cables.
+Both guides stay dark regardless of Rack's **Prefer dark panels** setting.
+The illustrations are static and need no cables.
 
 ## Get Started
 

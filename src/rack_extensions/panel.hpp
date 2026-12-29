@@ -83,6 +83,11 @@ struct Panel : rack::widget::Widget {
 
         Artwork(PanelKind kind, bool manual) : kind(kind), manual(manual) {}
 
+        /// Guides always use dark artwork, including in browser previews.
+        bool useDarkPanel() const {
+            return manual || rack::settings::preferDarkPanels;
+        }
+
         void draw(const DrawArgs& args) override {
             auto vg = args.vg;
             const NVGcolor ink = dark ? nvgRGB(255, 255, 255) : nvgRGB(0, 0, 0);
@@ -170,7 +175,7 @@ struct Panel : rack::widget::Widget {
         cache->box.size = box.size;
         addChild(cache);
         artwork = new Artwork(kind, guide != nullptr);
-        artwork->dark = rack::settings::preferDarkPanels;
+        artwork->dark = artwork->useDarkPanel();
         artwork->box.size = box.size;
         cache->addChild(artwork);
         if (guide) cache->addChild(guide);
@@ -181,7 +186,7 @@ struct Panel : rack::widget::Widget {
 
     /// @brief Refresh static artwork when the theme or oversampling changes.
     void step() override {
-        const bool dark = rack::settings::preferDarkPanels;
+        const bool dark = artwork->useDarkPanel();
         const float oversample = APP->window->pixelRatio < 2.f ? 2.f : 1.f;
         if (artwork->dark != dark || cache->oversample != oversample) {
             artwork->dark = dark;

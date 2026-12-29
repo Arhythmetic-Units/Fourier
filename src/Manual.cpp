@@ -35,13 +35,12 @@ struct Guide {
     const NVGcolor white = nvgRGB(242, 242, 242);
     const NVGcolor green = nvgRGB(80, 224, 99);
 
-    Guide(NVGcontext* vg, PanelKind kind, bool dark) :
+    Guide(NVGcontext* vg, PanelKind kind) :
         vg(vg), spectre(kind == PanelKind::SPECTRE),
-        ink(dark ? nvgRGB(240, 240, 240) : nvgRGB(28, 28, 28)),
-        muted(dark ? nvgRGB(190, 190, 190) : nvgRGB(82, 82, 82)),
+        ink(nvgRGB(240, 240, 240)),
+        muted(nvgRGB(190, 190, 190)),
         rule(rack::color::alpha(ink, 0.35f)),
-        accent(spectre ? (dark ? nvgRGB(206, 166, 255) : nvgRGB(115, 84, 158)) :
-            (dark ? nvgRGB(124, 194, 255) : nvgRGB(35, 104, 160))) {}
+        accent(spectre ? nvgRGB(206, 166, 255) : nvgRGB(124, 194, 255)) {}
 
     /// Center a label on its baseline.
     void label(float x, float y, const char* text, float size, NVGcolor color) const {
@@ -273,7 +272,7 @@ struct Guide {
     }
 };
 
-/// The enclosing Panel owns theme, zoom and context invalidation.
+/// The enclosing Panel owns zoom and context invalidation.
 struct ManualArtwork : rack::widget::Widget {
     PanelKind kind;
 
@@ -288,7 +287,7 @@ struct ManualArtwork : rack::widget::Widget {
         nvgSave(vg);
         nvgFontFaceId(vg, font->handle);
         nvgTextAlign(vg, NVG_ALIGN_CENTER | NVG_ALIGN_BASELINE);
-        const Guide guide(vg, kind, rack::settings::preferDarkPanels);
+        const Guide guide(vg, kind);
         guide.label(270, 29, "MANUAL", 14, guide.accent);
         guide.line(15, 25, 229, 25, guide.rule);
         guide.line(311, 25, 525, 25, guide.rule);
@@ -312,7 +311,7 @@ struct ManualWidget : rack::app::ModuleWidget {
         setPanel(new Panel(Kind, new ManualArtwork(Kind)));
         for (float x : {RACK_GRID_WIDTH, box.size.x - 2 * RACK_GRID_WIDTH})
             for (float y : {0.f, RACK_GRID_HEIGHT - RACK_GRID_WIDTH})
-                addChild(createWidget<ThemedScrew>(Vec(x, y)));
+                addChild(createWidget<ScrewBlack>(Vec(x, y)));
     }
 };
 
