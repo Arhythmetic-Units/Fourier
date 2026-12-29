@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Changed
+
+-   Replace Arial Bold with Liberation Sans Bold on both modules. Bundle
+    the font and artwork licenses and clarify permissions for commercial
+    recordings and demonstrations.
+
 ### Fixed
 
 -   Resolve compiler warnings in plugin, test, and benchmark builds.

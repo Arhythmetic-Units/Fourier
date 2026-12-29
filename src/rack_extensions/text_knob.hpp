@@ -75,28 +75,28 @@ struct TextKnob : app::Knob {
     /// @brief Draw the layer on the screen.
     void drawLayer(const DrawArgs& args, int layer) override {
         if (layer == 1) {
-            const auto path = asset::plugin(plugin_instance, "res/Font/Arial/Bold.ttf");
-            const auto font = APP->window->loadFont(path);
+            const auto font = Fourier::display_font();
             if (!font) {
                 app::Knob::drawLayer(args, layer);
                 return;
             }
             nvgSave(args.vg);
             const NVGcolor label_color = hovered ? nvgRGB(0, 175, 21) : label.color;
+            // Offset the taller ascent of Liberation Sans for top-aligned text.
             // render the label.
-            nvgFontSize(args.vg, label.font_size);
+            nvgFontSize(args.vg, Fourier::display_font_size(label.font_size));
             nvgFontFaceId(args.vg, font->handle);
             nvgFillColor(args.vg, label_color);
             nvgTextLineHeight(args.vg, label.line_height);
             nvgTextAlign(args.vg, NVG_ALIGN_TOP | NVG_ALIGN_CENTER);
-            nvgText(args.vg, box.size.x / 2.f, 0, label.text.c_str(), NULL);
+            nvgText(args.vg, box.size.x / 2.f, -2.f, label.text.c_str(), NULL);
             // Render the value.
-            nvgFontSize(args.vg, value.font_size);
+            nvgFontSize(args.vg, Fourier::display_font_size(value.font_size));
             nvgFontFaceId(args.vg, font->handle);
             nvgFillColor(args.vg, value.color);
             nvgTextLineHeight(args.vg, value.line_height);
             nvgTextAlign(args.vg, NVG_ALIGN_TOP | NVG_ALIGN_CENTER);
-            nvgText(args.vg, box.size.x / 2.f, 18, value.text.c_str(), NULL);
+            nvgText(args.vg, box.size.x / 2.f, 16.f, value.text.c_str(), NULL);
             nvgRestore(args.vg);
         }
         app::Knob::drawLayer(args, layer);

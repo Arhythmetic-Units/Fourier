@@ -267,9 +267,12 @@ covering transform preparation and lookup tables.
 
 ## License
 
-Source code is licensed under **GPL-3.0-or-later**. Module artwork and
-Arhythmetic Units branding have separate **CC BY-NC-ND 4.0** terms.
-See [LICENSING.md](LICENSING.md) for details.
+The plugin source uses [GPL-3.0-or-later](LICENSE). Original module artwork,
+branding, and illustrations use [CC BY-NC-ND 4.0](docs/licenses/CC-BY-NC-ND-4.0.txt).
+Liberation Sans Bold ships under the [SIL Open Font License 1.1](docs/licenses/LiberationSans-OFL.txt).
+
+Commercial music, recordings, and demonstrations are welcome. See
+[LICENSING.md](LICENSING.md) for permissions, attribution, and trademark terms.
 
 [ReleaseBadge]: https://img.shields.io/github/v/release/Arhythmetic-Units/Fourier?label=GitHub%20release
 [LatestRelease]: https://github.com/Arhythmetic-Units/Fourier/releases/latest

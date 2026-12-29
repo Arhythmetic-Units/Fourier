@@ -140,12 +140,16 @@ struct Panel : rack::widget::Widget {
             }
             nvgRestore(vg);
 
-            nvgSave(vg);
-            const auto run = PanelLayout::run(kind);
-            nvgTranslate(vg, run.x - 9.895f, run.y - 28.54f);
-            nvgFillColor(vg, ink);
-            PanelArtwork::run(vg);
-            nvgRestore(vg);
+            if (const auto font = display_font()) {
+                const auto run = PanelLayout::run(kind);
+                nvgSave(vg);
+                nvgFillColor(vg, ink);
+                nvgFontFaceId(vg, font->handle);
+                nvgFontSize(vg, 12.f);
+                nvgTextAlign(vg, NVG_ALIGN_CENTER | NVG_ALIGN_BASELINE);
+                nvgText(vg, run.x, run.y - 21.f, "Run", nullptr);
+                nvgRestore(vg);
+            }
         }
     };
 

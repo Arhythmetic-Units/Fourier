@@ -577,7 +577,7 @@ struct SpectralImageDisplay : TransparentWidget {
     /// The font color for the axis text.
     const NVGcolor axis_font_color = {{{1.0f, 1.0f, 1.0f, 1.0f}}};
     /// The font size for the axis text.
-    const float axis_font_size = 8;
+    const float axis_font_size = Fourier::display_font_size(8.f);
     /// The stroke color for the cross-hair
     const NVGcolor cross_hair_stroke_color = {{{0.2f, 0.2f, 0.2f, 1.0f}}};
 
@@ -948,9 +948,9 @@ struct SpectralImageDisplay : TransparentWidget {
             hover_freq = get_low_frequency() + (get_high_frequency() - get_low_frequency()) * mouse_position.y;
         }
 
-        auto font_path = asset::plugin(plugin_instance, "res/Font/Arial/Bold.ttf");
-        const std::shared_ptr<Font> font = APP->window->loadFont(font_path);
-        nvgFontSize(args.vg, 9);
+        const auto font = Fourier::display_font();
+        if (!font) return;
+        nvgFontSize(args.vg, Fourier::display_font_size(9.f));
         nvgFontFaceId(args.vg, font->handle);
         nvgFillColor(args.vg, {{{0.f / 255.f, 90.f / 255.f, 11.f / 255.f, 1.f}}});
         nvgTextAlign(args.vg, NVG_ALIGN_MIDDLE | NVG_ALIGN_LEFT);
@@ -1039,7 +1039,7 @@ struct SpectralImageDisplay : TransparentWidget {
         if (layer == 1) {  // draw regardless of brightness settings.
             prepare_axes_cache();
             axes_cache->draw_cached(args);
-            const auto font = APP->window->loadFont(asset::plugin(plugin_instance, "res/Font/Arial/Bold.ttf"));
+            const auto font = Fourier::display_font();
             if (font) axes_cache->draw_labels(args, font->handle, axis_font_size, axis_font_color);
             if (module != nullptr) {
                 draw_history(args);
