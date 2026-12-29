@@ -77,6 +77,13 @@ Both modules offer 15 window functions, time and frequency smoothing,
 linear or logarithmic frequency axes, and adjustable display slope.
 Spectre uses a fixed 2048-sample FFT and 1024-sample hop.
 
+## Manual Panels
+
+Search the module browser for **Fourier Manual** or **Spectre Manual**.
+Place the 36 HP guide beside its analyzer or anywhere else in the rack.
+Both guides follow Rack's **Prefer dark panels** setting. The illustrations
+are static and need no cables.
+
 ## Get Started
 
 1.  With VCV Rack 2 installed, sign in to your VCV account and add the

@@ -166,8 +166,11 @@ changing DSP, Rack modules, or displays.
 
 ### Source Map
 
--   `src/plugin.cpp` registers the two models; `src/plugin.hpp` connects Rack,
+-   `src/plugin.cpp` registers the analyzers and their manual panels;
+    `src/plugin.hpp` connects Rack,
     shared helpers, and the plugin instance.
+-   `src/Manual.cpp` draws the two passive 36 HP guides using the shared
+    themed panel cache, lettering, and wordmark.
 -   `src/SpectrumAnalyzer.cpp` contains the Fourier module, display, and
     widget. It analyzes four input ports using `simd::float_4` lanes.
 -   `src/Spectrogram.cpp` contains the Spectre module, spectral image display,
@@ -669,6 +672,8 @@ frequency labels stay consistent and rendering does not change their values.
 Scenarios 8--12 move the cursor inside Fourier's plot and into each surrounding
 gutter; 13--17 do the same for Spectre. They check event targets and verify that
 leaving the plot restores the image without the cursor overlay.
+Scenarios 36 and 37 switch the two 36 HP manual panels from light to dark
+and check their dimensions, lack of controls, and background colors.
 On a standard-density desktop, native and one-pixel density are the same.
 The inspector does not open an audio device
 or exercise mouse dragging or patch loading.
@@ -700,7 +705,8 @@ This calls Rack's `Window::screenshotModules()` before drawing any live
 widgets, using fresh graphics contexts at 44.1, 48, 96, and 192 kHz. It checks
 all 17 text controls against the real modules' default parameter formatting,
 requires green glyph pixels in every exported value row, and checks that
-live controls still follow parameter changes. Inspect the resulting
+live controls still follow parameter changes. It also checks for printed
+control labels on both manual panels. Inspect the resulting
 `.build/test/rack/library-{44100,48000,96000,192000}/ArhythmeticUnits-Fourier/`
 PNGs for clipping and legibility. The braces describe directory names, not
 a command argument. This is a native graphics check, not a headless DSP test
@@ -713,7 +719,7 @@ and light layers. Text controls therefore need explicit preview values;
 strings aligned with parameter defaults. The high-frequency preview uses
 the host's Nyquist frequency. Do not construct a DSP module just to supply
 preview text. Rack skips existing screenshot PNGs; this check removes only
-its two generated module images in each output directory before exporting.
+its four generated module images in each output directory before exporting.
 
 Run the headless Fourier spectrum-coordinate regressions:
 

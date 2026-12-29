@@ -9,6 +9,7 @@
 #include <stdexcept>
 #include <string>
 #include <stb_image.h>
+#include "../../src/Manual.cpp"
 #include "../../src/Spectrogram.cpp"
 #include "../../src/SpectrumAnalyzer.cpp"
 
@@ -33,6 +34,19 @@ void verify_preview(rack::plugin::Model* model, const std::string& filename,
     const float scale = width / preview->box.size.x;
     if (height != static_cast<int>(preview->box.size.y * scale) || scale < 1.f)
         throw std::runtime_error("Unexpected screenshot dimensions: " + filename);
+    if (expected_controls == 0) {
+        // A manual has no knobs. Its green control legend must render on the
+        // first frame even when the browser has never seen the live widget.
+        int green = 0;
+        for (int y = 188 * scale; y < 200 * scale; ++y) {
+            for (int x = 0; x < width; ++x) {
+                const auto pixel = pixels.get() + (y * width + x) * 4;
+                if (pixel[1] > 100 && pixel[1] > pixel[0] * 2 && pixel[1] > pixel[2] * 2)
+                    ++green;
+            }
+        }
+        if (green < 20) throw std::runtime_error("Missing manual legend: " + filename);
+    }
     int controls = 0;
     for (auto child : preview->children) {
         auto knob = dynamic_cast<TextKnob*>(child);
@@ -75,7 +89,7 @@ void verify_preview(rack::plugin::Model* model, const std::string& filename,
     std::cout << filename << ": " << controls << " preview values and glyph rows OK\n";
 }
 
-/// @brief Export both modules exactly as Rack's --screenshot option does.
+/// @brief Export all modules exactly as Rack's --screenshot option does.
 int main(int argc, char** argv) {
     if (argc != 4) {
         std::cerr << "Usage: inspect_library_screenshots RACK_DIR PLUGIN_DIR OUTPUT_PREFIX\n";
@@ -91,6 +105,8 @@ int main(int argc, char** argv) {
     plugin.slug = "ArhythmeticUnits-Fourier";
     plugin.addModel(modelSpectrumAnalyzer);
     plugin.addModel(modelSpectrogram);
+    plugin.addModel(modelFourierManual);
+    plugin.addModel(modelSpectreManual);
     rack::plugin::plugins.push_back(&plugin);
     plugin_instance = &plugin;
     if (!glfwInit()) return 2;
@@ -102,7 +118,7 @@ int main(int argc, char** argv) {
             glfwHideWindow(context.window->win);
             context.scene = new rack::app::Scene;
             // Do not warm up glyphs or step live widgets before the export.
-            // Rack skips existing PNGs, so remove only this check's two outputs.
+            // Rack skips existing PNGs, so remove only this check's outputs.
             const auto directory = std::string(argv[3]) + "-" + std::to_string(sample_rate);
             const auto prefix = directory + "/" + plugin.slug + "/";
             for (auto model : plugin.models) {
@@ -115,6 +131,8 @@ int main(int argc, char** argv) {
             if (glGetError() != GL_NO_ERROR) throw std::runtime_error("OpenGL error during export");
             verify_preview(modelSpectrumAnalyzer, prefix + "SpectrumAnalyzer.png", 10);
             verify_preview(modelSpectrogram, prefix + "Spectrogram.png", 7);
+            verify_preview(modelFourierManual, prefix + "FourierManual.png", 0);
+            verify_preview(modelSpectreManual, prefix + "SpectreManual.png", 0);
             delete context.scene;
             context.scene = nullptr;
             delete context.window;

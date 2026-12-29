@@ -53,5 +53,8 @@ constexpr float display_font_size(float size) {
 extern Model *modelSpectrogram;
 /// The "Fourier" spectrum analyzer module.
 extern Model *modelSpectrumAnalyzer;
+/// Passive reference panels for the two analyzers.
+extern Model* modelFourierManual;
+extern Model* modelSpectreManual;
 
 #endif  // ARHYTHMETIC_UNITS_FOURIER_PLUGIN_HPP_

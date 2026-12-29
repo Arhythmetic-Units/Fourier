@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Added
+
+-   Add Fourier Manual and Spectre Manual, two 36 HP reference panels with
+    light and dark artwork.
+
 ### Changed
 
 -   Replace Arial Bold with Liberation Sans Bold on both modules. Bundle

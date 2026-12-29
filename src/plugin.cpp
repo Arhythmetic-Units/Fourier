@@ -27,4 +27,6 @@ void init(Plugin* instance) {
     plugin_instance = instance;
     instance->addModel(modelSpectrogram);
     instance->addModel(modelSpectrumAnalyzer);
+    instance->addModel(modelFourierManual);
+    instance->addModel(modelSpectreManual);
 }

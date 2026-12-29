@@ -78,7 +78,10 @@ struct Panel : rack::widget::Widget {
         PanelKind kind;
         bool dark = false;
 
-        explicit Artwork(PanelKind kind) : kind(kind) {}
+        /// Manual panels share the chassis and branding but have no controls.
+        bool manual;
+
+        Artwork(PanelKind kind, bool manual) : kind(kind), manual(manual) {}
 
         void draw(const DrawArgs& args) override {
             auto vg = args.vg;
@@ -92,7 +95,7 @@ struct Panel : rack::widget::Widget {
                 nvgRGB(255, 0, 0), nvgRGB(0, 255, 0),
                 nvgRGB(0, 0, 255), nvgRGB(255, 255, 0)
             };
-            const int count = kind == PanelKind::FOURIER ? 4 : 1;
+            const int count = manual ? 0 : (kind == PanelKind::FOURIER ? 4 : 1);
             for (int channel = 0; channel < count; ++channel) {
                 const auto input = kind == PanelKind::SPECTRE ? PanelLayout::spectre_input() : PanelLayout::input(channel);
                 nvgBeginPath(vg);
@@ -140,6 +143,7 @@ struct Panel : rack::widget::Widget {
             }
             nvgRestore(vg);
 
+            if (manual) return;
             if (const auto font = display_font()) {
                 const auto run = PanelLayout::run(kind);
                 nvgSave(vg);
@@ -159,15 +163,17 @@ struct Panel : rack::widget::Widget {
 
  public:
     /// @brief Create the artwork cache and Rack's standard panel border.
-    explicit Panel(PanelKind kind) {
-        box.size = PanelLayout::size(kind);
+    /// @param guide Optional static manual artwork. The cache takes ownership.
+    explicit Panel(PanelKind kind, rack::widget::Widget* guide = nullptr) {
+        box.size = guide ? guide->box.size : PanelLayout::size(kind);
         cache = new rack::widget::FramebufferWidget;
         cache->box.size = box.size;
         addChild(cache);
-        artwork = new Artwork(kind);
+        artwork = new Artwork(kind, guide != nullptr);
         artwork->dark = rack::settings::preferDarkPanels;
         artwork->box.size = box.size;
         cache->addChild(artwork);
+        if (guide) cache->addChild(guide);
         auto border = new rack::app::PanelBorder;
         border->box.size = box.size;
         cache->addChild(border);
@@ -188,7 +194,7 @@ struct Panel : rack::widget::Widget {
     /// @brief Draw channel identifiers in the live context, outside the cache.
     void draw(const DrawArgs& args) override {
         rack::widget::Widget::draw(args);
-        if (artwork->kind != PanelKind::FOURIER) return;
+        if (artwork->manual || artwork->kind != PanelKind::FOURIER) return;
         const auto font = APP->window->uiFont;
         if (!font) return;
         nvgSave(args.vg);

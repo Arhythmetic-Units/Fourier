@@ -26,6 +26,22 @@
       "keywords": "FFT STFT frequency spectrum waterfall",
       "manualUrl": "https://github.com/Arhythmetic-Units/Fourier/releases/latest/download/Spectre.pdf",
       "tags": ["Visual"]
+    },
+    {
+      "slug": "FourierManual",
+      "name": "Fourier Manual",
+      "description": "36 HP reference panel for Fourier controls, harmonics and FFT resolution",
+      "keywords": "guide spectrum analyzer",
+      "manualUrl": "https://github.com/Arhythmetic-Units/Fourier/releases/latest/download/Fourier.pdf",
+      "tags": ["Blank", "Visual"]
+    },
+    {
+      "slug": "SpectreManual",
+      "name": "Spectre Manual",
+      "description": "36 HP reference panel for Spectre controls, scan history and color range",
+      "keywords": "guide spectrogram",
+      "manualUrl": "https://github.com/Arhythmetic-Units/Fourier/releases/latest/download/Spectre.pdf",
+      "tags": ["Blank", "Visual"]
     }
   ]
 }

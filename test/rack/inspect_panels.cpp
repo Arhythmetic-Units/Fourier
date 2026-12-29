@@ -21,6 +21,7 @@
 #include <stdexcept>
 #include <string>
 #include <vector>
+#include "../../src/Manual.cpp"
 #include "../../src/Spectrogram.cpp"
 #include "../../src/SpectrumAnalyzer.cpp"
 Plugin* plugin_instance = nullptr;
@@ -43,6 +44,8 @@ int main(int argc, char** argv) {
     plugin.path = argv[2];
     plugin.slug = "ArhythmeticUnits-Fourier";
     plugin.version = "2.2.0";
+    plugin.addModel(modelFourierManual);
+    plugin.addModel(modelSpectreManual);
     plugin.addModel(modelSpectrogram);
     plugin.addModel(modelSpectrumAnalyzer);
     rack::plugin::plugins.push_back(&plugin);
@@ -234,10 +237,11 @@ int main(int argc, char** argv) {
                 spectre->intensity_scale = Spectrogram::Intensity::Scale::Decibels;
             }
             std::vector<unsigned char> dark_pixels;
+            std::unique_ptr<ModuleWidget> guides[2];
             // Exercise hover events on the actual widget through Rack's event state.
-            for (int scenario = 0; scenario < 36; ++scenario) {
+            for (int scenario = 0; scenario < 38; ++scenario) {
                 rack::settings::preferDarkPanels = scenario == 1 || scenario == 3 || scenario >= 5;
-                const float zoom = scenario >= 18 ? (scenario % 3 == 0 ? 1.f :
+                const float zoom = scenario >= 36 ? 1.f : scenario >= 18 ? (scenario % 3 == 0 ? 1.f :
                     (scenario % 3 == 1 ? 0.75f : 0.5f)) :
                     (scenario == 7 ? 0.5f : (scenario == 2 ? 0.75f : 1.f));
                 if (scenario >= 18) {
@@ -269,7 +273,7 @@ int main(int argc, char** argv) {
                     if ((hover_context.target == display) != inside)
                         throw std::runtime_error("Display hover target escaped the plot rectangle");
                 }
-                if (scenario >= 30) {
+                if (scenario >= 30 && scenario < 36) {
                     rack::settings::preferDarkPanels = scenario >= 33;
                     rack::widget::EventContext hover_context;
                     Widget::HoverEvent hover;
@@ -292,6 +296,26 @@ int main(int argc, char** argv) {
                     fw->onContextCreate(create);
                     sw->onContextCreate(create);
                 }
+                // Render the same guide widgets across a light-to-dark change.
+                const bool manuals = scenario >= 36;
+                if (manuals) rack::settings::preferDarkPanels = scenario == 37;
+                if (scenario == 36) {
+                    int index = 0;
+                    for (auto model : {modelFourierManual, modelSpectreManual}) {
+                        auto module = preview ? nullptr : model->createModule();
+                        if (module) {
+                            module->id = 3 + index;
+                            context.engine->addModule(module);
+                        }
+                        auto widget = model->createModuleWidget(module);
+                        guides[index++].reset(widget);
+                        if (widget->box.size.x != 540 || widget->box.size.y != 380 ||
+                            !widget->getParams().empty() || !widget->getPorts().empty())
+                            throw std::runtime_error("Invalid manual footprint or controls");
+                    }
+                }
+                ModuleWidget* left = manuals ? guides[0].get() : fw.get();
+                ModuleWidget* right = manuals ? guides[1].get() : sw.get();
                 int available_width, available_height;
                 glfwGetFramebufferSize(context.window->win, &available_width, &available_height);
                 const float native_ratio = available_width / 1280.f;
@@ -304,8 +328,8 @@ int main(int argc, char** argv) {
                 // Rack limits framebuffer rebuilds per frame, so allow every
                 // panel, screw, port, knob and display to populate its cache.
                 for (int frame = 0; frame < 40; ++frame) {
-                    fw->step();
-                    sw->step();
+                    left->step();
+                    right->step();
                     if (frequency_control->label.text != "FREQ SCALE" ||
                         spectre_frequency_control->label.text != "FREQ SCALE")
                         throw std::runtime_error("Frequency labels diverged after step");
@@ -314,11 +338,10 @@ int main(int argc, char** argv) {
                     rack::widget::Widget::DrawArgs args = {};
                     args.vg = vg;
                     args.clipBox = Rect(Vec(0, 0), Vec(1280, 410));
-                    for (auto widget : {static_cast<rack::app::ModuleWidget*>(fw.get()),
-                                        static_cast<rack::app::ModuleWidget*>(sw.get())}) {
+                    for (auto widget : {left, right}) {
                         context.window->fbCount() = 0;
                         nvgSave(vg);
-                        nvgTranslate(vg, widget == fw.get() ? 10.f : 740.f, 15.f);
+                        nvgTranslate(vg, widget == left ? 10.f : 740.f, 15.f);
                         nvgScale(vg, zoom, zoom);
                         widget->draw(args);
                         widget->drawLayer(args, 1);
@@ -331,8 +354,7 @@ int main(int argc, char** argv) {
                     glFinish();
                     if (glGetError() != GL_NO_ERROR) throw std::runtime_error("OpenGL error");
                 }
-                for (auto widget : {static_cast<rack::app::ModuleWidget*>(fw.get()),
-                                    static_cast<rack::app::ModuleWidget*>(sw.get())}) {
+                for (auto widget : {left, right}) {
                     auto cache = dynamic_cast<rack::widget::FramebufferWidget*>(
                         widget->getPanel()->children.front());
                     if (!cache || cache->dirty || cache->getImageHandle() <= 0)
@@ -347,6 +369,15 @@ int main(int argc, char** argv) {
                 for (int y = height - 1; y >= 0; --y)
                     output.write(reinterpret_cast<const char*>(pixels.data() + y * width * 3), width * 3);
                 if (!output) throw std::runtime_error("Cannot write " + filename);
+                if (manuals) {
+                    for (int origin : {10, 740}) {
+                        const int px = (origin + 10) * ratio;
+                        const int py = height - 1 - static_cast<int>(50 * ratio);
+                        const int background = pixels[(py * width + px) * 3];
+                        if (std::abs(background - (scenario == 37 ? 24 : 230)) > 3)
+                            throw std::runtime_error("Manual panel theme did not update");
+                    }
+                }
                 if (scenario == 1) dark_pixels = pixels;
                 if (scenario == 5 && (pixels == dark_pixels) != preview)
                     throw std::runtime_error("Hover must highlight live controls only");
