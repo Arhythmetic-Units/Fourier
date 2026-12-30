@@ -23,9 +23,9 @@
   "language": "eng",
   "related_identifiers": [
     {
-      "identifier": "https://arhythmetic-units.com/research/coopfft/",
+      "identifier": "10.48550/arXiv.2612.45562",
       "relation": "isDocumentedBy",
-      "resource_type": "publication-report"
+      "resource_type": "publication-preprint"
     }
   ]
 }

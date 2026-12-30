@@ -5,8 +5,8 @@ A two-column conference-style preprint by Christian Kauten
 December 28, 2026. It explains how to distribute FFT-based analysis across sample
 calls and evaluates the tradeoff between processing bursts, total work, and
 result age.
-The paper has not been
-peer reviewed by a venue, deposited on arXiv, or assigned a DOI.
+The [arXiv preprint](https://arxiv.org/abs/2612.45562) has not been peer
+reviewed by a venue.
 
 The approach is called **CoopFFT** (Cooperative Fast Fourier Transform): a
 resumable FFT and surrounding analysis pipeline that advance under per-call
@@ -16,8 +16,7 @@ endpoint. The name applies independently of VCV Rack. The retained benchmark
 identifiers, including `core-matched-{batch,distributed}-{float,double}`, keep
 their original names for reproducibility.
 
-The [research page](https://arhythmetic-units.com/research/coopfft/)
-may still show a previous release until this revision is published.
+See also the [CoopFFT research page](https://arhythmetic-units.com/research/coopfft/).
 
 ## Read And Build
 
@@ -84,6 +83,7 @@ records content and rendering equivalence.
 [CITATION.bib](CITATION.bib), [CITATION.cff](../../CITATION.cff), and the
 [project README](../../README.md#citation) identify
 *CoopFFT: Bounded-Work Scheduling for FFT-Based Spectral Analysis in Real-Time Audio*,
-release v2.3.3 (manuscript version 6). After a public deposit, update them with
-its actual identifier and URL. Source and artwork terms remain in
+[DOI 10.48550/arXiv.2612.45562](https://doi.org/10.48550/arXiv.2612.45562).
+Release v2.3.3 contains manuscript version 6, deposited as
+[arXiv v1](https://arxiv.org/abs/2612.45562v1). Source and artwork terms remain in
 [LICENSING.md](../../LICENSING.md).

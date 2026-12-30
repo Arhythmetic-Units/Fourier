@@ -7,6 +7,8 @@ from pathlib import Path
 import yaml
 
 DOI = "10.5281/zenodo.25516967"
+ARXIV = "2612.45562"
+PAPER_DOI = f"10.48550/arXiv.{ARXIV}"
 BIB = Path("docs/whitepaper/CITATION.bib")
 ORCID = "0000-0002-5703-4696"
 
@@ -45,7 +47,7 @@ check(any(item["type"] == "doi" and item["value"] == DOI
           for item in cff["identifiers"]), "Missing Zenodo concept DOI")
 check(f"[zenodo]: https://doi.org/{DOI}\n" in readme, "Wrong archive link")
 check(f"[zenodo-badge]: https://zenodo.org/badge/DOI/{DOI}.svg\n" in readme
-      and "[![DOI][zenodo-badge]][zenodo]" in readme, "Check DOI badge")
+      and "[![Software DOI][zenodo-badge]][zenodo]" in readme, "Check DOI badge")
 check("[Zenodo software archive][zenodo]" in citation, "Missing archive in Citation")
 check(bib in citation and str(BIB) in citation, "Update README and BibTeX together")
 
@@ -56,15 +58,20 @@ title = fields["title"].replace("{", "").replace("}", "")
 check(title == preferred["title"], "Preferred title differs from BibTeX")
 check(fields["year"] == str(preferred["year"]), "Citation years differ")
 check(fields["url"] == preferred["url"], "Preferred URLs differ")
-check("[research]: " + preferred["url"] in readme,
-      "Check the report link in README")
+check(f"[arxiv]: {preferred['url']}" in readme
+      and preferred["url"] == f"https://arxiv.org/abs/{ARXIV}",
+      "Check the preprint link in README")
 authors = " and ".join(person["name"] for person in creators)
-check(fields["author"].replace(r"{\'i}", "í") == authors, "Check report authors")
-check(preferred["type"] == "report", "Keep the report as the preferred citation")
-check(preferred["notes"] == fields["note"], "Report notes differ")
-check(re.search(r"Manuscript version (\d+)\b", fields["note"])[1] == preferred["version"],
-      "Use the manuscript revision for the report version")
-check(any(item["relation"] == "isDocumentedBy" and item["identifier"] == preferred["url"]
-          for item in zenodo["related_identifiers"]), "Check Zenodo report link")
+check(fields["author"].replace(r"{\'i}", "í") == authors, "Check preprint authors")
+check(preferred["type"] == "article" and bib.startswith("@misc{"),
+      "Check the arXiv citation types")
+check(preferred["journal"] == fields["howpublished"] == f"arXiv preprint arXiv:{ARXIV}",
+      "Check the preprint source")
+check(fields["eprint"] == ARXIV and fields["archiveprefix"] == "arXiv"
+      and fields["primaryclass"] == "eess.SP", "Check the arXiv metadata")
+check(preferred["doi"] == fields["doi"] == PAPER_DOI, "Check the preprint DOI")
+check(any(item["relation"] == "isDocumentedBy" and item["identifier"] == PAPER_DOI
+          and item["resource_type"] == "publication-preprint"
+          for item in zenodo["related_identifiers"]), "Check Zenodo preprint link")
 
 print("Citation metadata and Zenodo links agree.")

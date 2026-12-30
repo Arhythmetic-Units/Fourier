@@ -1,8 +1,9 @@
 # CoopFFT arXiv Submission
 
-Use the [new submission form](https://arxiv.org/submit) for the first deposit
-of this paper. Manuscript 6 is the internal revision. The first public
-arXiv deposit starts at v1.
+Manuscript version 6 was submitted on December 28, 2026 as
+[arXiv:2612.45562v1](https://arxiv.org/abs/2612.45562v1). For revisions,
+replace the existing paper in [your arXiv account](https://arxiv.org/user).
+Use the [unversioned link](https://arxiv.org/abs/2612.45562) for citations.
 
 ## Upload
 
@@ -58,8 +59,8 @@ blank. The Zenodo identifier in the project metadata belongs to the software.
 3.  Compare the arXiv preview with the local eight-page PDF. Check the title,
     equations (5)-(7), Figures 2-4, Table 4, and the 14 references. Check that
     the abstract matches the manuscript.
-4.  After announcement, use the assigned identifier and abstract URL to update
-    the paper citation, project documentation, citation checks and research page.
+4.  After each revision, verify the citation, documentation, citation checks
+    and research page against the new version.
 
 See arXiv's [TeX instructions](https://info.arxiv.org/help/submit_tex.html),
 [metadata guide](https://info.arxiv.org/help/prep.html),

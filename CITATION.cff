@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-message: "If you use the Arhythmetic Units Fourier plugin or its scheduling analysis, please cite the technical report below. Link to the GitHub code artifact and identify the software version or commit used; no separate software citation is needed."
+message: "If you use the Arhythmetic Units Fourier plugin or its scheduling analysis, please cite the arXiv preprint below. Link to the GitHub code artifact and identify the software version or commit used; no separate software citation is needed."
 type: software
 title: "Fourier Plugin: Spectrum Analysis and Spectrogram Visualization for VCV Rack"
 abstract: >-
@@ -30,17 +30,15 @@ keywords:
   - VCV Rack
   - C++
 preferred-citation:
-  type: report
+  type: article
   title: "CoopFFT: Bounded-Work Scheduling for FFT-Based Spectral Analysis in Real-Time Audio"
   authors:
     - family-names: Kauten
       given-names: Christian
       affiliation: Arhythmetic Units
       orcid: "https://orcid.org/0000-0002-5703-4696"
-  institution:
-    name: Arhythmetic Units
+  journal: "arXiv preprint arXiv:2612.45562"
   year: 2026
   month: 12
-  version: "6"
-  url: "https://arhythmetic-units.com/research/coopfft/"
-  notes: "Release v2.3.3; Manuscript version 6; not yet deposited on arXiv"
+  doi: "10.48550/arXiv.2612.45562"
+  url: "https://arxiv.org/abs/2612.45562"
