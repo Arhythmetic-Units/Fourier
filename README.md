@@ -9,7 +9,10 @@ and **Spectre**, a spectrogram visualizer.
 [![DSP and Rack tests][TestsBadge]][TestsWorkflow]
 [![VCV Library: Rack 2][VCVBadge]][VCVLibrary]
 [![Source License: GPL-3.0-or-later][LicenseBadge]](LICENSING.md)
-[![DOI][zenodo-badge]][zenodo]
+[![Software DOI][zenodo-badge]][zenodo]
+[![arXiv:2612.45562](https://img.shields.io/badge/arXiv-2612.45562-b31b1b.svg)][arxiv]
+
+[arxiv]: https://arxiv.org/abs/2612.45562
 
 [zenodo-badge]: https://zenodo.org/badge/DOI/10.5281/zenodo.25516967.svg
 [zenodo]: https://doi.org/10.5281/zenodo.25516967
@@ -18,7 +21,7 @@ and **Spectre**, a spectrogram visualizer.
 [Fourier manual (PDF)][Fourier] · [Spectre manual (PDF)][Spectre] ·
 [Changelog](CHANGELOG.md)
 
-Read the [**CoopFFT research page**][research] or the [full report (PDF)][Whitepaper]
+Read the [**CoopFFT preprint**][arxiv] or the [research page][research]
 for the analysis algorithms, FFT scheduling, and reproducible experiments.
 The [source and build guide][report]
 includes the reproducible evidence and portable source export.
@@ -188,7 +191,7 @@ coding and documentation conventions. Coding agents should also follow
 
 ## Citation
 
-The [current manuscript][report], **CoopFFT: Bounded-Work Scheduling
+The [arXiv preprint][arxiv], **CoopFFT: Bounded-Work Scheduling
 for FFT-Based Spectral Analysis in Real-Time Audio**, explains the implementation, scheduling and
 latency model, prior work, and reproducible experiments. It names the approach
 **CoopFFT** (Cooperative Fast Fourier Transform). The [report README][report] includes build
@@ -204,21 +207,23 @@ all three documents from the release tag before attaching them. The
 <details>
 <summary><strong>Citation Formats And Reproducibility</strong></summary>
 
-For the implementation and scheduling analysis, cite the technical report.
-GitHub's **Cite this repository** button uses the preferred report citation in
+For the implementation and scheduling analysis, cite the preprint.
+GitHub's **Cite this repository** button uses the preferred citation in
 [CITATION.cff][citation-cff], and [CITATION.bib](docs/whitepaper/CITATION.bib)
-supplies the same report entry.
+supplies the same preprint entry.
 
 ```bibtex
-@techreport{kauten2026fourier,
+@misc{kauten2026fourier,
   author      = {Kauten, Christian},
   title       = {{CoopFFT}: Bounded-Work Scheduling for {FFT}-Based Spectral Analysis in Real-Time Audio},
-  institution = {Arhythmetic Units},
   year        = {2026},
   month       = dec,
-  type        = {Technical report},
-  note        = {Release v2.3.3; Manuscript version 6; not yet deposited on arXiv},
-  url         = {https://arhythmetic-units.com/research/coopfft/},
+  howpublished = {arXiv preprint arXiv:2612.45562},
+  eprint      = {2612.45562},
+  archivePrefix = {arXiv},
+  primaryClass = {eess.SP},
+  doi         = {10.48550/arXiv.2612.45562},
+  url         = {https://arxiv.org/abs/2612.45562},
 }
 ```
 
@@ -230,9 +235,9 @@ needed. For reproducibility, link to the code and identify the software
 version or commit you used. The report's experiment metadata records its
 evaluated source revision.
 
-The report is currently a repository manuscript. Its citation will be updated
-with a persistent identifier after a public deposit; no arXiv identifier or
-publication acceptance is implied.
+The paper DOI is [10.48550/arXiv.2612.45562](https://doi.org/10.48550/arXiv.2612.45562).
+[Release v2.3.3](https://github.com/Arhythmetic-Units/Fourier/releases/tag/v2.3.3)
+contains manuscript version 6, deposited as [arXiv v1](https://arxiv.org/abs/2612.45562v1).
 
 ### Citing The User Manuals
 
@@ -244,7 +249,7 @@ To reference a manual itself, use its dedicated BibTeX `@manual` entry:
 These entries identify the author, manual title, version 2.3.3, release month,
 and version-specific PDF URL. Cite the version you consulted; update the
 metadata and URL if you use another release. Mathematical background and
-algorithm references are collected in the [technical report][report];
+algorithm references are collected in the [preprint][arxiv];
 the user manuals focus on operating the modules.
 
 </details>
@@ -255,7 +260,7 @@ Fourier builds on [VCV Rack][vcv-rack] for its modular synthesis host and
 plugin framework, and uses [Catch2][catch2] for standalone C++ DSP tests.
 
 The analysis algorithms draw on published DSP research discussed in the
-[technical report][report]. If your work depends on these
+[preprint][arxiv]. If your work depends on these
 methods, please also cite the relevant research:
 
 -   **Fast Fourier Transform:** James W. Cooley and John W. Tukey,

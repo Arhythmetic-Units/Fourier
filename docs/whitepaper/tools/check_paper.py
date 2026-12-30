@@ -91,16 +91,30 @@ def main():
     assert title in (PAPER / 'CITATION.bib').read_text().replace('{', '').replace('}', '')
     for path in [ROOT / 'README.md', PAPER / 'README.md']:
         assert title in ' '.join(path.read_text().split()), path
-    assert 'not yet deposited on arXiv' in (ROOT / 'CITATION.cff').read_text()
-    assert 'kauten2026fourier' in (PAPER / 'CITATION.bib').read_text()
+    doi = '10.48550/arXiv.2612.45562'
+    url = 'https://arxiv.org/abs/2612.45562'
+    preferred = (ROOT / 'CITATION.cff').read_text().split('preferred-citation:')[1]
+    assert f'doi: "{doi}"' in preferred and f'url: "{url}"' in preferred
+    bib = (PAPER / 'CITATION.bib').read_text()
+    assert doi in bib and url in bib and 'eess.SP' in bib
+    assert bib in (ROOT / 'README.md').read_text()
+    zenodo = json.loads((ROOT / '.zenodo.json').read_text())
+    assert any(item['identifier'] == doi and item['relation'] == 'isDocumentedBy'
+               for item in zenodo['related_identifiers'])
+    assert 'kauten2026fourier' in bib
+    for module in ('fourier', 'spectre'):
+        reading = ROOT / f'docs/manual-{module}/sections/further-reading.tex'
+        assert url in reading.read_text(), reading
     assert r'\date{December 28, 2026}' in tex
     assert r'\fancyhead[R]{\small Preprint}' in tex
     assert 'pdfsubject={Conference-length preprint on distributing FFT-based analysis across audio samples}' in tex
     assert 'manuscript version' not in tex.lower()
     version = json.loads((ROOT / 'plugin.json').read_text())['version']
-    for path in [ROOT / 'CITATION.cff', ROOT / 'README.md', PAPER / 'CITATION.bib']:
-        assert 'Manuscript version 6' in path.read_text(), path
-        assert f'Release v{version}; Manuscript version 6' in path.read_text(), path
+    assert f'version: "{version}"' in (ROOT / 'CITATION.cff').read_text()
+    for path in [ROOT / 'README.md', PAPER / 'README.md']:
+        assert 'Release v2.3.3' in path.read_text(), path
+        assert 'manuscript version 6' in path.read_text(), path
+        assert f'{url}v1' in path.read_text(), path
     assert r'\documentclass[10pt,letterpaper,twocolumn]{article}' in tex
     assert r'\appendix' not in tex
     assert not re.search(r'\\(?:input|include|includegraphics)\s*(?:\[.*?\])?\{', tex)
